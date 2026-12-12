@@ -2,7 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 !include "x64.nsh"
 Name "SHEREX Preview"
-OutFile "release\0.9.1-rc.1\Sherex-Setup.exe"
+OutFile "release\0.9.1-rc.2\Sherex-Setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\SHEREX Preview"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -10,11 +10,11 @@ SetCompressorDictSize 32
 !define MUI_ICON "native\Sherex.ico"
 !define MUI_UNICON "native\Sherex.ico"
 !define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SHEREXPreview"
-VIProductVersion "0.9.1.1"
+VIProductVersion "0.9.1.2"
 VIAddVersionKey "CompanyName" "KaduDev Studios"
 VIAddVersionKey "ProductName" "SHEREX Preview"
 VIAddVersionKey "FileDescription" "SHEREX Setup"
-VIAddVersionKey "FileVersion" "0.9.1-rc.1"
+VIAddVersionKey "FileVersion" "0.9.1-rc.2"
 VIAddVersionKey "LegalCopyright" "Copyright © 2026 KaduDev Studios"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -55,13 +55,13 @@ Function .onInit
 FunctionEnd
 Section
   SetOutPath "$INSTDIR"
-  File /r "release\0.9.1-rc.1\win-x64\*"
+  File /r "release\0.9.1-rc.2\win-x64\*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   CreateShortcut "$SMPROGRAMS\SHEREX Preview.lnk" "$INSTDIR\Sherex.exe"
   WriteRegStr HKCU "${KEY}" "DisplayName" "SHEREX Preview"
   WriteRegStr HKCU "${KEY}" "Publisher" "KaduDev Studios"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Sherex.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.9.1-rc.1"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "0.9.1-rc.2"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"

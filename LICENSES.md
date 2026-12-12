@@ -1,4 +1,4 @@
-# Licenças e distribuição — SHEREX Preview 0.9.1-rc.1
+# Licenças e distribuição — SHEREX Preview 0.9.1-rc.2
 
 Copyright © 2026 KaduDev Studios. O código próprio é proprietário. Esta prévia serve à avaliação local. Não houve publicação nem assinatura digital.
 

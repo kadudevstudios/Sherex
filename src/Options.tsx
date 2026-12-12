@@ -433,7 +433,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
           <h3>{t("Sobre", "About")}</h3>
           <section className="fields">
             <div>
-              <b>SHEREX 0.9.1 RC1 · THE SCREEN EATER.</b>
+              <b>SHEREX 0.9.1 RC2 · THE SCREEN EATER.</b>
               <p>
                 Developed by KaduDev Studios.
                 <br />

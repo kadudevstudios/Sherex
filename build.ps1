@@ -16,22 +16,27 @@ Copy-Item -LiteralPath $ff build/ffmpeg.exe -Force
 npm run build
 if($LASTEXITCODE){throw 'UI'}
 if(!$SkipTests){npm test; if($LASTEXITCODE){throw 'Tests'}}
-$out=Join-Path $PSScriptRoot 'release\0.9.1-rc.1\win-x64'
+# Publishing pulls in ILLink. Keep its dependency graph separate from ordinary builds.
+$publishLock=Join-Path $PSScriptRoot 'native/packages.publish.lock.json'
+dotnet restore native --locked-mode -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true "-p:NuGetLockFilePath=$publishLock"
+if($LASTEXITCODE){throw 'NuGet publish lock'}
+$out=Join-Path $PSScriptRoot 'release\0.9.1-rc.2\win-x64'
 if(Test-Path $out){Move-Item -LiteralPath $out -Destination (Join-Path $PSScriptRoot ('build\previous-'+[guid]::NewGuid()))}
-dotnet publish native -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o $out
+dotnet publish native --no-restore "-p:NuGetLockFilePath=$publishLock" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o $out
 if($LASTEXITCODE){throw 'Publish'}
 if(Test-Path "$out\libSkiaSharp.pdb"){Remove-Item -LiteralPath "$out\libSkiaSharp.pdb"}
 Copy-Item build/ffmpeg.exe $out
 Copy-Item (Join-Path (Split-Path (Split-Path $ff)) 'LICENSE') "$out\FFmpeg-LICENSE.txt"
 Copy-Item THIRD-PARTY.md,LICENSES.md $out
 $notices=New-Item -ItemType Directory -Force "$out\licenses"
-$deps=(Get-Content native/packages.lock.json -Raw | ConvertFrom-Json -AsHashtable).dependencies.Values
+$deps=(Get-Content $publishLock -Raw | ConvertFrom-Json -AsHashtable).dependencies.Values
 foreach($target in $deps){foreach($key in $target.Keys){
  $pkg=Join-Path "$HOME\.nuget\packages" ($key.ToLower()+'\'+$target[$key].resolved)
  if(Test-Path $pkg){Get-ChildItem -LiteralPath $pkg -File | Where-Object Name -Match '^(license|notice|third-party-notices)(\.|$)' | ForEach-Object {Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $notices ($key+'-'+$_.Name))}}
 }}
 Get-ChildItem -LiteralPath $out -Filter 'Microsoft.Web.WebView2.*.xml' -File | Remove-Item
-Copy-Item native/packages.lock.json,package-lock.json $notices
+Copy-Item $publishLock "$notices/packages.lock.json"
+Copy-Item package-lock.json $notices
 foreach($dep in 'react','react-dom','lucide-react','qrcode','@fontsource-variable/inter'){
  $file=Get-ChildItem "node_modules/$dep/LICENSE*" | Select-Object -First 1
  Copy-Item $file.FullName (Join-Path $out (($dep.Replace('/','-'))+'-LICENSE.txt'))
