@@ -1,4 +1,4 @@
-# Segurança e privacidade · 0.9.1-rc.1
+# Segurança e privacidade · 0.9.1-rc.2
 
 ## Escopo da revisão
 
@@ -11,6 +11,7 @@ Foram revisados os fontes próprios em native, src, tests, qa, a política do in
 - A revisão estática não encontrou rotina de upload ou telemetria de capturas. O link configurável exige HTTPS e uma ação explícita. Não foi feita auditoria de tráfego do sistema. WebView2, Windows, sincronização de pastas e histórico do clipboard possuem políticas próprias. Use pasta local sem sincronização quando necessário.
 - O FFmpeg é resolvido junto ao executável. O processo é iniciado sem shell e com argumentos separados. Os formatos, parâmetros e nomes são restritos. O script verifica hashes das entradas FFmpeg e NSIS e a restauração NuGet bloqueada. Esses hashes identificam os arquivos locais revisados e não atestam, sozinhos, a origem ou a integridade após instalação.
 - O histórico recebe IDs e consulta o banco com parâmetros. Há validação de tipo, extensão, nome e caminho local. Arquivos virtuais ou links no componente final podem ser recusados. Não há isolamento contra adulteração pelo mesmo usuário, troca de arquivos entre checagem e acesso ou junções em diretórios ancestrais. Use uma pasta exclusiva sob seu controle. Não execute elevado.
+- A remoção revalida os metadados observados antes de exibir a confirmação. Se um arquivo ausente reaparecer ou um arquivo selecionado mudar, a operação é interrompida. Arquivos indistinguíveis pelos metadados e trocas após a última verificação ainda são riscos residuais.
 - O arquivo final de uma gravação só é disponibilizado após parada, saída bem-sucedida, validação de tamanho e eventual multiplexação. A mudança de nome ocorre no diretório final. A biblioteca é atualizada em seguida. Se o SQLite falhar nesse último passo, a mídia pronta pode existir sem registro. Não há transação distribuída entre NTFS e SQLite.
 - Os temporários de mídia e áudio são locais. O encerramento normal limpa a pasta temporária específica. Falha de energia ou encerramento forçado do host podem deixar resíduos em %TEMP% e arquivos .partial no destino. Estes não são cadastrados como gravações prontas. A prévia não recupera sessões interrompidas. Não remova temporários de outro processo ou de uma gravação ativa.
 - O perfil em %LOCALAPPDATA%\KaduDev\Sherex-Preview contém o banco, miniaturas, configurações, perfil do navegador e até 50 textos adicionados pelo usuário. Eles não recebem criptografia adicional. Remover uma entrada não garante apagamento forense. Não armazene credenciais. O desinstalador preserva dados pessoais. Logs de QA podem conter caminhos locais, versões e métricas. Redija-os antes de compartilhar.
@@ -34,3 +35,7 @@ signtool verify /pa /all /v $arquivo
 ```
 
 O argumento /sha1 seleciona a impressão digital do certificado. O resumo de assinatura e o carimbo usam SHA-256. Consulte [SignTool](https://learn.microsoft.com/en-us/windows/win32/seccrypto/signtool) e as [orientações de segurança do WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/security).
+
+## Publicação do código-fonte
+
+Antes de cada push, revise o índice e as referências, incluindo tags. Execute `git status --short`, `git diff --cached --check` e `gitleaks git . --log-opts=--all --redact`. Examine separadamente as mídias e o inventário de objetos. Não adicione logs locais, bancos, arquivos de ambiente, certificados, chaves ou artefatos compilados. Caso encontre um segredo, pare a publicação e providencie revogação, remoção do histórico afetado e nova verificação.

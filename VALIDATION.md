@@ -1,4 +1,17 @@
-# SHEREX 0.9.1-rc.1 · validação de pré-lançamento
+# SHEREX 0.9.1-rc.2 · validação de pré-lançamento
+
+## Resultados da RC2 em Windows 11 x64
+
+- A suíte registrou **88 PASS e 1 SKIP**. Mantivemos os testes originais e acrescentamos 11 verificações desde a RC1, incluindo mudanças no arquivo antes da exclusão, exportação, dados locais inválidos e atalhos. O teste condicional poupou o clipboard ocupado.
+- Em execução separada, **4 PASS** confirmaram dimensões e cor da imagem no clipboard real, colagem em processos WinForms e WPF e restauração dos formatos e bytes originais.
+- A revisão da interface cobriu 18 combinações de tela, idioma, tema e tamanho. O cancelamento da captura com atraso não criou arquivo.
+- Uma extração do código versionado compilou a interface e o host e produziu o pacote autocontido com as dependências externas instaladas. A compilação nativa terminou sem erros ou avisos.
+- O teste do instalador passou em 12 verificações, incluindo os hashes dos 42 arquivos, abertura do painel em 3.085 ms, bloqueio de reinstalação com Preview aberta, bandeja, segunda instância, desinstalação e retenção do perfil.
+- Instalador local de 115.402.159 bytes, 30,5% menor que o original. SHA-256 do instalador em avaliação `72E1CCBFF8C56F1B8F08908478D0EDC1210522932DEC82EFA194ECC3526DB5B0`. O executável exige os demais arquivos da pasta publicada.
+
+## Registro histórico da RC1
+
+As medições de desempenho, áudio, duração e instalação a seguir se referem à RC1 e à base 0.9.0. Os logs completos ficam fora do repositório para preservar a privacidade. Consulte [desenvolvimento](DEVELOPMENT.md) para repetir os ensaios.
 
 **Decisão em 12/12/2026 — manter a prévia.** A versão 1.0.0 ainda depende de compatibilidade em hardware adicional, testes de duração e revisão de distribuição. Os binários da 0.9.0 foram preservados.
 
@@ -6,9 +19,9 @@
 
 Windows 11 Pro x64, build 26300, uma tela física 1920 × 1080, 96 DPI reportados pelo sistema, RTX 4060, 16 processadores lógicos. WebView2 Runtime 159.0.4402.55, .NET 10, FFmpeg full 9.0.2. Não foram alteradas as configurações de vídeo ou volume do usuário. Uma instalação 0.9.0 permaneceu em execução. Os testes usaram dados temporários e a Preview possui perfil separado.
 
-**Suíte executada na build** — [77 PASS e um SKIP](qa/results/build.log). As 50 verificações originais foram mantidas. As 27 novas cobrem caminhos, extensões, imagens, preferências, geometria, área ativa, migração, concorrência, áudio indisponível, falha de codificador e cancelamento. O SKIP pertence ao teste original que evita sobrescrever o clipboard ocupado. Um ensaio independente de cópia e colagem real passou. Não some as execuções repetidas para calcular a cobertura.
+**Suíte executada na build** — 77 PASS e um SKIP. As 50 verificações originais foram mantidas. As 27 novas cobrem caminhos, extensões, imagens, preferências, geometria, área ativa, migração, concorrência, áudio indisponível, falha de codificador e cancelamento. O SKIP pertence ao teste original que evita sobrescrever o clipboard ocupado. Um ensaio independente de cópia e colagem real passou. Não some as execuções repetidas para calcular a cobertura.
 
-O primeiro teste de pixels encontrou uma superfície branca sobre a janela laranja. A suíte registrou [falha](qa/results/obstructed.txt). O teste passou a aguardar a cor conhecida em dois pontos antes de persistir arquivos, com espera limitada. A validação original continua ativa. Uma tentativa de medição com a janela de QA escondida também foi interrompida sem produzir resultado de desempenho.
+O primeiro teste de pixels encontrou uma superfície branca sobre a janela laranja. A suíte registrou falha. O teste passou a aguardar a cor conhecida em dois pontos antes de persistir arquivos, com espera limitada. A validação original continua ativa. Uma tentativa de medição com a janela de QA escondida também foi interrompida sem produzir resultado de desempenho.
 
 ## Resultados funcionais
 
@@ -17,18 +30,18 @@ O primeiro teste de pixels encontrou uma superfície branca sobre a janela laran
 | Tela e região | Dimensões reais do desktop e do monitor, cor da região, limites de janela ativa e arraste com Enter pelo seletor. Foram testados cálculos de coordenadas físicas e origem negativa entre 100% e 200%. Não houve troca real de DPI nem conexão de um segundo monitor. |
 | Temporizador e rolagem | O teste de interface iniciou atraso de 3 s e cancelou sem criar arquivo. A união de quadros foi verificada com deslocamento conhecido. Falta matriz de aplicativos reais com rolagem. |
 | Imagens | PNG, JPEG e WebP foram codificados, reabertos e renomeados. Em uma amostra laranja originalmente RGB 255,140,0, a decodificação externa retornou 255,140,0 no PNG, 254,138,0 no JPEG e 253,139,0 no WebP. O arquivo movido foi marcado ausente. |
-| Clipboard | [Cópia pelo método de produção](qa/results/clipboard.txt) de imagem 144 × 81. Conferidos tamanho e pixel. O processo receptor executou Paste em RichTextBox WinForms e WPF e detectou imagem incorporada em RTF e XAML. Os bytes dos formatos preexistentes foram restaurados e conferidos em memória. Não foram testados Paint, Office ou aplicativos de mensagens. |
-| Gravação sem áudio | MP4 H.264, WebM VP9 e GIF em 320 × 180 a 15 FPS. Pausar, retomar, parar, cancelar e cancelar em pausa. [FFprobe](qa/results/probe.txt) confirmou 1,333 s, 1,400 s e 1,400 s, respectivamente. |
-| Microfone | [Dispositivo padrão real](qa/results/mic.txt). Vídeo H.264 de 1,933 s e faixa AAC estéreo 48 kHz de 1,920 s. Arquivo descartado após conferência. Sem reprodução, inspeção de fala ou avaliação de fidelidade. |
-| Sistema | [Loopback WASAPI](qa/results/loopback-probe.txt) de uma saída secundária ociosa com silêncio digital. AAC e Opus a 48 kHz. Seis saídas e duas entradas enumeradas. IDs inválidos foram recusados sem publicar arquivos. Ainda falta testar mistura simultânea, som não silencioso, remoção física e computador sem endpoints. |
-| Falhas | A suíte encerrou apenas o FFmpeg do processo de teste em gravação. A tarefa falhou e não surgiram novos arquivos finais ou registros. Outro ensaio [encerrou abruptamente o host de QA](qa/results/crash.txt). Zero arquivos finais e zero registros, com resíduo temporário que o teste removeu. Não foi simulada perda de energia. |
+| Clipboard | Cópia pelo método de produção de imagem 144 × 81. Conferidos tamanho e pixel. O processo receptor executou Paste em RichTextBox WinForms e WPF e detectou imagem incorporada em RTF e XAML. Os bytes dos formatos preexistentes foram restaurados e conferidos em memória. Não foram testados Paint, Office ou aplicativos de mensagens. |
+| Gravação sem áudio | MP4 H.264, WebM VP9 e GIF em 320 × 180 a 15 FPS. Pausar, retomar, parar, cancelar e cancelar em pausa. FFprobe confirmou 1,333 s, 1,400 s e 1,400 s, respectivamente. |
+| Microfone | Dispositivo padrão real. Vídeo H.264 de 1,933 s e faixa AAC estéreo 48 kHz de 1,920 s. Arquivo descartado após conferência. Sem reprodução, inspeção de fala ou avaliação de fidelidade. |
+| Sistema | Loopback WASAPI de uma saída secundária ociosa com silêncio digital. AAC e Opus a 48 kHz. Seis saídas e duas entradas enumeradas. IDs inválidos foram recusados sem publicar arquivos. Ainda falta testar mistura simultânea, som não silencioso, remoção física e computador sem endpoints. |
+| Falhas | A suíte encerrou apenas o FFmpeg do processo de teste em gravação. A tarefa falhou e não surgiram novos arquivos finais ou registros. Outro ensaio encerrou abruptamente o host de QA. Zero arquivos finais e zero registros, com resíduo temporário que o teste removeu. Não foi simulada perda de energia. |
 | SQLite | Banco anterior com registro de teste preservado após criação da projeção, miniatura recuperável, exclusão sincronizada, 12 gravações paralelas, reabertura, preferências e consumo em disco. Não houve migração do perfil pessoal. |
-| Interface | [18 combinações](qa/results/screens.txt) de nove telas em 1204 × 771, tema escuro PT-BR, e 804 × 551, tema claro EN. Sem overflow horizontal do painel principal e sem botão visível sem nome pela heurística do teste. Não substitui testes com leitor de tela. Histórico, prévia, editor, redimensionar, desfazer/refazer, salvar, QR, idioma e workflow foram exercitados. |
+| Interface | 18 combinações de nove telas em 1204 × 771, tema escuro PT-BR, e 804 × 551, tema claro EN. Sem overflow horizontal do painel principal e sem botão visível sem nome pela heurística do teste. Não substitui testes com leitor de tela. Histórico, prévia, editor, redimensionar, desfazer/refazer, salvar, QR, idioma e workflow foram exercitados. |
 | Atalhos | Conversão dos padrões e detecção real de colisão. Não se confirmou cada atalho físico em todos os aplicativos. A versão anterior pode reter as combinações até sair da bandeja. |
 
 ## Desempenho
 
-O par abaixo foi executado em sequência depois do empacotamento, com o mesmo programa de medição em Release e uma pasta nova para cada versão. Evidências da [0.9.0](qa/results/before-repeat.txt) e da [0.9.1-rc.1](qa/results/after-repeat.txt). Abertura mede da criação da janela à presença do painel no DOM. RAM é o conjunto de trabalho do host de QA, sem somar os processos WebView2. CPU é a soma amostrada do tempo de CPU do host e FFmpeg dividida pelo tempo de parede e pelos 16 processadores lógicos. A janela de teste também desenha uma animação. Os tempos de captura, salvamento e listagem são medianas de 15 repetições após aquecimento.
+O par abaixo foi executado em sequência depois do empacotamento, com o mesmo programa de medição em Release e uma pasta nova para cada versão. Evidências da 0.9.0 e da 0.9.1-rc.1. Abertura mede da criação da janela à presença do painel no DOM. RAM é o conjunto de trabalho do host de QA, sem somar os processos WebView2. CPU é a soma amostrada do tempo de CPU do host e FFmpeg dividida pelo tempo de parede e pelos 16 processadores lógicos. A janela de teste também desenha uma animação. Os tempos de captura, salvamento e listagem são medianas de 15 repetições após aquecimento.
 
 | Medida | 0.9.0 | 0.9.1-rc.1 |
 | --- | ---: | ---: |
@@ -44,25 +57,25 @@ O par abaixo foi executado em sequência depois do empacotamento, com o mesmo pr
 | MP4 640 × 360, 30 FPS, 12 s | 182.372 bytes | 187.156 bytes |
 | Instalador | 165.987.192 bytes | 115.398.819 bytes |
 
-A lista ficou 77,3% mais rápida nesse cenário de 16 arquivos existentes e 1.000 referências ausentes na mesma pasta. É a chamada de listagem nativa, sem renderização das miniaturas. A primeira tentativa com validação de cada caminho e consultas individuais [levou 56,62 ms](qa/results/after.txt). A correção agrupa a enumeração por diretório e preserva a validação. Não extrapolar para bibliotecas de milhares de arquivos reais em discos diferentes.
+A lista ficou 77,3% mais rápida nesse cenário de 16 arquivos existentes e 1.000 referências ausentes na mesma pasta. É a chamada de listagem nativa, sem renderização das miniaturas. A primeira tentativa com validação de cada caminho e consultas individuais levou 56,62 ms. A correção agrupa a enumeração por diretório e preserva a validação. Não extrapolar para bibliotecas de milhares de arquivos reais em discos diferentes.
 
-O salvamento de PNG custou 1,07 ms a mais no par final e a CPU de gravação subiu 0,40 ponto percentual. O novo fluxo usa arquivo temporário, flush, renomeação e atualização da projeção. Não há evidência para atribuir toda a variação a uma causa. Houve dispersão entre repetições, incluindo [uma rodada sob carga](qa/results/final.txt) e [uma rodada após o empacotamento](qa/results/after-idle.txt). Valores de 0,00% são arredondados. O conteúdo de cada clipe varia com o agendamento e a superfície visível.
+O salvamento de PNG custou 1,07 ms a mais no par final e a CPU de gravação subiu 0,40 ponto percentual. O novo fluxo usa arquivo temporário, flush, renomeação e atualização da projeção. Não há evidência para atribuir toda a variação a uma causa. Houve dispersão entre repetições, incluindo uma rodada sob carga e uma rodada após o empacotamento. Valores de 0,00% são arredondados. O conteúdo de cada clipe varia com o agendamento e a superfície visível.
 
 ## Gravações mais longas
 
-- [MP4](qa/results/soak-probe.txt) sem áudio, 640 × 360 a 30 FPS, 299,967 s, 8.999 quadros decodificados e 2.347.022 bytes. [Amostras](qa/results/soak.txt) mostram 87,2 MiB de pico do processo e 53,6 MiB do FFmpeg. CPU de 1,93%. O ensaio ocorreu durante o desenvolvimento da RC, antes dos últimos ajustes de biblioteca e da nomenclatura do arquivo intermediário.
-- [WebM](qa/results/webm-probe.txt) sem áudio, mesma resolução e FPS, 119,966 s, 3.599 quadros decodificados e 1.379.898 bytes. [Amostras](qa/results/webm.txt) mostram picos de 86,3 MiB e 90,2 MiB e CPU de 2,10%. Foi executado durante a compressão do instalador.
-- [GPU](qa/results/gpu.csv) em 60 amostras do nvidia-smi durante o ensaio MP4. Média global de 1,6%, pico de 6% e utilização do encoder da GPU de 0%. O FFmpeg usa codificadores por software. Os dados incluem outros processos do desktop. Não há linha de base comparável de GPU para a 0.9.0.
+- MP4 sem áudio, 640 × 360 a 30 FPS, 299,967 s, 8.999 quadros decodificados e 2.347.022 bytes. Amostras mostram 87,2 MiB de pico do processo e 53,6 MiB do FFmpeg. CPU de 1,93%. O ensaio ocorreu durante o desenvolvimento da RC, antes dos últimos ajustes de biblioteca e da nomenclatura do arquivo intermediário.
+- WebM sem áudio, mesma resolução e FPS, 119,966 s, 3.599 quadros decodificados e 1.379.898 bytes. Amostras mostram picos de 86,3 MiB e 90,2 MiB e CPU de 2,10%. Foi executado durante a compressão do instalador.
+- GPU em 60 amostras do nvidia-smi durante o ensaio MP4. Média global de 1,6%, pico de 6% e utilização do encoder da GPU de 0%. O FFmpeg usa codificadores por software. Os dados incluem outros processos do desktop. Não há linha de base comparável de GPU para a 0.9.0.
 
 Não foi comprovada estabilidade em jornadas de horas, 4K, 60 FPS, HDR, disco cheio, suspensão, troca de dispositivo, bloqueio de sessão ou vários monitores. As medições não excluem vazamentos lentos.
 
 ## Distribuição e integridade
 
-O [teste do instalador](qa/results/install.txt) usou modo silencioso no Windows 11 com WebView2 presente. O pacote instalou com código 0, publicou a chave e o atalho corretos e os 42 arquivos instalados coincidiram por SHA-256. O dashboard instalado ficou observável em 3.095 ms via UI Automation. Reexecutar o instalador com a Preview aberta retornou código 3. Fechar para bandeja e reabrir funcionaram. O teste encerrou sua instância e desinstalou com código 0. Pasta, registro e atalho da Preview foram removidos e o perfil local foi mantido. A instalação original continuou aberta.
+O teste do instalador usou modo silencioso no Windows 11 com WebView2 presente. O pacote instalou com código 0, publicou a chave e o atalho corretos e os 42 arquivos instalados coincidiram por SHA-256. O dashboard instalado ficou observável em 3.095 ms via UI Automation. Reexecutar o instalador com a Preview aberta retornou código 3. Fechar para bandeja e reabrir funcionaram. O teste encerrou sua instância e desinstalou com código 0. Pasta, registro e atalho da Preview foram removidos e o perfil local foi mantido. A instalação original continuou aberta.
 
-O instalador é 30,5% menor com LZMA e retirada dos XMLs de documentação WebView2. A árvore publicada ocupa 420.550.208 bytes. FFmpeg permaneceu completo. A verificação Authenticode informou NotSigned. Os [hashes](release/0.9.1-rc.1/SHA256SUMS.txt) foram comparados novamente após instalar.
+O instalador é 30,5% menor com LZMA e retirada dos XMLs de documentação WebView2. A árvore publicada ocupa 420.550.208 bytes. FFmpeg permaneceu completo. A verificação Authenticode informou NotSigned. Os hashes foram comparados novamente após instalar.
 
-Os relatórios [npm](qa/results/npm.txt) e [NuGet](qa/results/nuget.txt) não apontaram vulnerabilidades conhecidas nas fontes consultadas. Isso não cobre falhas inéditas ou uma auditoria dos binários nativos. Vite apresentou avisos sobre a diretiva use client de Lucide, sem impedir o build ou a exibição dos ícones.
+Os relatórios npm e NuGet não apontaram vulnerabilidades conhecidas nas fontes consultadas. Isso não cobre falhas inéditas ou uma auditoria dos binários nativos. Vite apresentou avisos sobre a diretiva use client de Lucide, sem impedir o build ou a exibição dos ícones.
 
 ## Critérios em aberto
 
@@ -71,4 +84,4 @@ Os relatórios [npm](qa/results/npm.txt) e [NuGet](qa/results/nuget.txt) não ap
 3. Testar rolagem, todos os instrumentos do editor, atalhos reais em segundo plano, acessibilidade com leitor de tela e cenários de atualização e remoção interativos.
 4. Revisar superfície de rede em execução e obrigações de licenças, preparar fontes correspondentes, assinatura e novo teste dos binários assinados. Ver [segurança](SECURITY.md) e [licenças](LICENSES.md).
 
-Até concluir essas etapas, a recomendação é uso local de avaliação. Não houve publicação externa.
+Até concluir essas etapas, a recomendação é uso local de avaliação. Os binários estão restritos à avaliação local.

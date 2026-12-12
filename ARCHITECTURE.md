@@ -2,7 +2,7 @@
 
 ## Decisão de plataforma
 
-A máquina tinha Visual Studio e SDK .NET 10, sem Rust. Para executar a integração com Windows, o projeto usa C# no processo nativo, WinForms para o ciclo de vida, janelas auxiliares e bandeja, e WebView2 para React, TypeScript e Vite. A referência WPF compatibiliza WindowsBase com o pacote WebView2. Não há servidor HTTP, Tauri ou Electron. React e os recursos visuais são distribuídos localmente.
+O projeto mantém a integração com Windows em C# no processo nativo, WinForms para o ciclo de vida, janelas auxiliares e bandeja, e WebView2 para React, TypeScript e Vite. A referência WPF compatibiliza WindowsBase com o pacote WebView2. Não há servidor HTTP, Tauri ou Electron. React e os recursos visuais são distribuídos localmente.
 
 ## Limites
 
@@ -12,7 +12,7 @@ A máquina tinha Visual Studio e SDK .NET 10, sem Rust. Para executar a integra�
 - `Desktop.cs` captura pixels físicos via GDI e trata a origem virtual negativa. O seletor recorta o quadro congelado para imagens. A rolagem usa correspondência amostral. `Countdown.cs` permite cancelar antes da captura.
 - `Recorder.cs` envia BGRA pelo stdin de um processo FFmpeg com argumentos separados, sem shell. Um cronômetro monotônico desconta as pausas. NAudio coleta entradas WASAPI e loopback selecionados. O FFmpeg combina as faixas na finalização. A janela de controles não depende do renderer. Os arquivos intermediários ficam em uma pasta temporária por sessão.
 - `Library.cs` centraliza SQLite, preferências, nomes, formatos e uso diário. Metadados JSON ficam indexados por ID. A tabela derivada listing é preenchida para registros antigos e atualizada por gatilhos transacionais de inserção, alteração e exclusão. A listagem omite o corpo das miniaturas, ordena por índice e agrupa a consulta ao sistema de arquivos. A interface mostra até 60 novos registros por ação. A interface pede as miniaturas próximas da área visível. SkiaSharp codifica JPEG e WebP e decodifica importações. PNG usa System.Drawing.
-- `Cleanup.cs` apresenta arquivos antigos, exige confirmação e revalida caminho e tamanho. A lixeira é a do Windows. Se o usuário cancelar ou ocorrer erro, arquivos já enviados à lixeira não são restaurados automaticamente.
+- `Cleanup.cs` apresenta arquivos antigos e exige confirmação. `FileReview.cs` atende à remoção individual e em lote, comparando o registro, a presença, o tamanho e as datas do arquivo com a seleção original. `MediaPaths.cs` valida caminhos e só expõe a cópia exportada após terminar a escrita. A lixeira é a do Windows. Se o usuário cancelar ou ocorrer erro, arquivos já enviados à lixeira não são restaurados automaticamente.
 - `src/Editor.tsx` usa Canvas 2D com histórico limitado por quantidade de estados e pixels. `Library.tsx` renderiza dashboard, armazenamento e histórico. `Options.tsx` edita os parâmetros usados pelas operações. `main.tsx` integra navegação, ferramentas e notificações.
 
 ## Evolução

@@ -11,7 +11,7 @@
 
 ## Ambiente
 
-Windows x64 com sessão interativa desbloqueada, Node 24, npm, PowerShell 7, SDK .NET 10, WebView2 Runtime e FFmpeg full no PATH. O empacotador espera a estrutura do build Gyan com bin/ffmpeg.exe e LICENSE na pasta pai de bin. O script baixa NSIS portátil e verifica o hash fixado. O executável publicado inclui runtime gerenciado. As DLLs nativas, UI e FFmpeg precisam permanecer ao lado dele.
+Windows x64 com sessão interativa desbloqueada, Node 24, npm, PowerShell 7, SDK .NET 10, WebView2 Runtime e FFmpeg full no PATH. O empacotador espera a estrutura do build Gyan com bin/ffmpeg.exe e LICENSE na pasta pai de bin. O pacote auditado usa FFmpeg full 9.0.2 de Gyan. Novos builds do codificador precisam de revisão de origem, licença, hash e regressão. O script baixa NSIS portátil e verifica o hash fixado. O executável publicado inclui runtime gerenciado. As DLLs nativas, UI e FFmpeg precisam permanecer ao lado dele.
 
 ## Rotina
 
@@ -19,7 +19,7 @@ Execute a preparação do README. Use `npm run build` para regenerar o ícone, v
 
 Use `npm test` depois de compilar a UI. A suíte abre janelas reais. Deixe o desktop visível, sem outras janelas sobre a área de teste. Captura a área de trabalho em memória e grava trechos da janela laranja no diretório temporário indicado no log. Não grava áudio. O teste do clipboard é pulado se houver dados. O teste de interface cria outro perfil, verifica o WebView2 e salva build/overview.png. A suíte retorna erro em falhas de asserção.
 
-Use `./build.ps1` para gerar release/0.9.1-rc.1/win-x64 e release/0.9.1-rc.1/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
+Use `./build.ps1` para gerar release/0.9.1-rc.2/win-x64 e release/0.9.1-rc.2/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
 
 ## Checklist manual complementar
 
@@ -36,7 +36,7 @@ Use `dotnet run --project tests -- --loopback` apenas em ambiente de teste com u
  
 ## Validação adicional da RC
 
-Use PowerShell 7. Verifique a origem do FFmpeg e do NSIS. O build fixa os hashes das ferramentas usadas nesta avaliação e exige o lock NuGet. Para outra versão, revise a procedência, os avisos e a matriz de testes antes de mudar qualquer hash.
+Use PowerShell 7. Verifique a origem do FFmpeg e do NSIS. A restauração normal usa native/packages.lock.json. A publicação autocontida usa native/packages.publish.lock.json para incluir ILLink sem alterar o lock comum. O build fixa os hashes das ferramentas usadas nesta avaliação e exige o lock NuGet. Para outra versão, revise a procedência, os avisos e a matriz de testes antes de mudar qualquer hash.
 
 - `dotnet run --project qa -c Release -- 12` mede inicialização da janela, memória do processo de teste, captura, persistência, listagem e codificação. Mantenha a janela laranja livre de sobreposições.
 - `dotnet run --project qa -c Release -- 300` e `dotnet run --project qa -c Release -- 120 webm` exercitam gravações sem áudio. A última linha informa o caminho para ffprobe. O teste grava pixels reais. Não posicione informações privadas na frente da janela de teste.

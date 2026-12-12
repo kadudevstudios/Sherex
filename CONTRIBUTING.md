@@ -10,3 +10,5 @@ Desenvolva em uma pasta isolada no Windows. Siga DEVELOPMENT.md para preparar as
 6. Não versionar mídia pessoal, banco de dados, perfis WebView2, chaves, certificados ou diretórios de saída.
 
 A autoria do produto é da KaduDev Studios. Consulte os termos de cada dependência antes de incorporar novos componentes.
+
+Abra uma issue com versão do Windows, arquitetura, escala de cada tela, formato de saída e passos de reprodução. Use dados descartáveis. Para falhas de segurança siga [SECURITY.md](SECURITY.md) e evite detalhes sensíveis em issues públicas. Aponte mudanças para `main`, descreva os testes realizados e confira `git diff --cached`. O repositório não concede licença de redistribuição do produto.

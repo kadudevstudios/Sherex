@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 0.9.1-rc.2 · 12 de dezembro de 2026
+
+- Revalidação de presença, caminho, tamanho e datas após confirmação de exclusão. Exportação por arquivo temporário exclusivo.
+- Validação de textos locais, IDs do histórico e teclas modificadoras. Liberação explícita dos canvases descartados.
+- Lock NuGet específico para publicação autocontida. Onze verificações novas e teste de colagem externa mais rigoroso.
+- Importação do código histórico da versão 0.9.0 para a tag v0.9.0.
+
 ## 0.9.1-rc.1 · 12 de dezembro de 2026
 
 - Proteções contra gravação interrompida, validação de mídia, gerenciamento de tempo de espera do FFmpeg e revisão do canal WebView2.

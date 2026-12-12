@@ -1,16 +1,34 @@
 # SHEREX — THE SCREEN EATER.
 
-A modern screenshot and screen recording application developed by KaduDev Studios.
+A modern Windows screenshot and screen recording application developed by KaduDev Studios.
 
 Built for speed, productivity and a little bit of chaos.
 
-**0.9.1-rc.1 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
+**0.9.1-rc.2 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
+
+O SHEREX é um produto oficial da **KaduDev Studios** para capturar, editar, gravar e organizar a tela no Windows. O repositório publica o código-fonte. A [release histórica 0.9.0](https://github.com/kadudevstudios/Sherex/releases/tag/v0.9.0) é uma referência anterior. A branch `main` contém a prévia mais recente.
+
+![Visão geral do SHEREX Preview com biblioteca de teste vazia](docs/screenshots/overview.png)
+
+## Funcionalidades
+
+- Capture todos os monitores, uma janela, um monitor ou uma região. Use atraso, lupa e rolagem experimental.
+- Grave em MP4, WebM ou GIF. Pause, retome e finalize pela barra flutuante ou bandeja.
+- Anote com setas, texto, numeração, desfoque e destaque. Exporte PNG, JPEG ou WebP.
+- Encontre arquivos no histórico local, acompanhe espaço em disco e confirme a limpeza por idade.
+- Automatize a ação após a captura. Gere códigos QR, selecione cores e guarde textos manualmente.
+
+## Tecnologias e requisitos
+
+O host em C# usa .NET 10, WinForms e WebView2. React, TypeScript e Vite produzem a interface local. SQLite armazena o histórico, SkiaSharp processa imagens, NAudio acessa WASAPI e FFmpeg codifica vídeo.
+
+O ambiente validado é Windows 11 x64 com Microsoft Edge WebView2 Runtime e uma tela. Windows 10 x64 continua na matriz de validação. Para desenvolvimento, use Node 24, npm, SDK .NET 10, PowerShell 7 e FFmpeg full com FFprobe.
 
 A Preview usa uma biblioteca independente. A versão 0.9.0 existente permanece separada. Consulte [notas da versão](RELEASE_NOTES.md), [segurança](SECURITY.md) e [licenças](LICENSES.md).
 
 ## Instalar e abrir
 
-Use `release/0.9.1-rc.1/Sherex-Setup.exe` para instalar no perfil do Windows e abrir pelo menu Iniciar. Para rodar a versão portátil, mantenha toda a pasta `release/0.9.1-rc.1/win-x64` junta e abra `Sherex.exe`. O .NET e o FFmpeg vêm no pacote. É preciso ter o Microsoft Edge WebView2 Runtime. O instalador não o baixa. Os binários não têm assinatura Authenticode.
+A distribuição pública de binários está pendente de revisão. Após compilar localmente, use `release/0.9.1-rc.2/Sherex-Setup.exe` para instalar no perfil do Windows e abrir pelo menu Iniciar. Para rodar a versão portátil, mantenha toda a pasta `release/0.9.1-rc.2/win-x64` junta e abra `Sherex.exe`. O .NET e o FFmpeg vêm no pacote. É preciso ter o Microsoft Edge WebView2 Runtime. O instalador não o baixa. Os binários não têm assinatura Authenticode.
 
 A janela fecha para a bandeja por padrão. Clique duas vezes no ícone para restaurar, ou escolha **Sair** no menu antes de desinstalar. Use Aplicativos instalados do Windows para remover o programa. O desinstalador preserva a biblioteca e os arquivos pessoais.
 
@@ -42,18 +60,31 @@ A raiz padrão é `%LOCALAPPDATA%\KaduDev\Sherex-Preview`. A biblioteca fica em 
 
 O painel soma arquivos registrados existentes e os demais arquivos diretamente na pasta atual, sem percorrer subpastas. O gráfico guarda a última medição de cada dia de uso, até 30 pontos exibidos. O limite por idade gera uma sugestão de revisão. A remoção exige seleção e confirmação.
 
-## Desenvolvimento
+## Execução local
 
 Com Node 24, SDK .NET 10, PowerShell 7, WebView2 e FFmpeg full no PATH, execute na raiz do projeto.
 
 ```powershell
+git clone https://github.com/kadudevstudios/Sherex.git
+Set-Location Sherex
 npm ci
 New-Item -ItemType Directory -Force build
 Copy-Item (Get-Command ffmpeg.exe).Source build/ffmpeg.exe
 npm start
 ```
 
-Feche o aplicativo pelo menu da bandeja antes dos testes. Use `npm run build` e `npm test` para testar com desktop interativo. Use `./build.ps1` para compilar, testar, publicar e empacotar.
+## Compilação e testes
+
+Feche a Preview pelo menu da bandeja. Use um desktop interativo sem conteúdo privado visível. Os testes exercitam a captura real. A suíte padrão não grava áudio.
+
+```powershell
+npm run build
+dotnet restore native --locked-mode
+dotnet build native -c Release
+npm test
+```
+
+Para gerar o pacote Windows, rode `./build.ps1`. O empacotamento exige o build Gyan full 9.0.2 do FFmpeg e verifica os hashes do codificador e do NSIS. Veja [instruções de desenvolvimento](DEVELOPMENT.md) para os ensaios opcionais e versões fixadas.
 
 ## Limitações conhecidas
 
@@ -66,3 +97,14 @@ Feche o aplicativo pelo menu da bandeja antes dos testes. Use `npm run build` e 
 - Esta build está em avaliação. Antes de distribuição pública, revisar licenças e fontes correspondentes, assinatura, áudio e a matriz de compatibilidade.
 
 Consulte [arquitetura](ARCHITECTURE.md), [desenvolvimento](DEVELOPMENT.md), [validação](VALIDATION.md), [créditos](THIRD-PARTY.md) e [mudanças](CHANGELOG.md).
+
+## Roadmap para 1.0.0
+
+- Testar escalas mistas, monitores adicionais, Windows 10 e instalações limpas.
+- Validar gravações de várias horas e sincronização de microfone com áudio do sistema.
+- Melhorar recuperação após interrupção, navegação por teclado e compatibilidade com leitores de tela.
+- Concluir a revisão de licenças e verificar assinatura digital antes de distribuir instaladores.
+
+## Créditos e uso do código
+
+Developed by KaduDev Studios. Copyright © 2026 KaduDev Studios. Código proprietário publicado para consulta. Não foi concedida uma licença de código aberto. Consulte [licenças e componentes](LICENSES.md) e [como contribuir](CONTRIBUTING.md).
