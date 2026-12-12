@@ -20,6 +20,17 @@ public partial class Shell
                 await Review();
                 break;
             case "init":
+                List<string> savedClips;
+                string? clipWarning = null;
+                try
+                {
+                    savedClips = lib.Clips();
+                }
+                catch (InvalidDataException ex)
+                {
+                    savedClips = [];
+                    clipWarning = ex.Message;
+                }
                 return new
                 {
                     settings = s,
@@ -29,7 +40,8 @@ public partial class Shell
                         w = x.Bounds.Width,
                         h = x.Bounds.Height,
                     }),
-                    clips = lib.Read<string[]>("clips") ?? [],
+                    clips = savedClips,
+                    clipWarning,
                 };
             case "screens":
                 return Screen.AllScreens.Select(x => new
@@ -103,7 +115,7 @@ public partial class Shell
                 break;
             case "clips":
             {
-                var clips = lib.Read<List<string>>("clips") ?? [];
+                var clips = lib.Clips();
                 if (p.TryGetProperty("index", out var index))
                     clips.RemoveAt(index.GetInt32());
                 else
@@ -204,11 +216,12 @@ public partial class Shell
                         Changed();
                         break;
                     case "delete":
+                        var review = FileReview.Inspect(e);
                         if (
                             MessageBox.Show(
                                 this,
                                 (
-                                    File.Exists(path)
+                                    review.Present
                                         ? "Enviar à lixeira? / Recycle?"
                                         : "Remover registro? / Forget?"
                                 )
@@ -221,9 +234,7 @@ public partial class Shell
                             ) == DialogResult.Yes
                         )
                         {
-                            if (File.Exists(path))
-                                MediaPaths.Existing(path);
-                            if (File.Exists(path))
+                            if (review.Confirm(lib))
                                 FileSystem.DeleteFile(
                                     path,
                                     UIOption.OnlyErrorDialogs,
@@ -259,7 +270,7 @@ public partial class Shell
                                         )
                                 )
                                     throw new Exception("Extensão inválida");
-                                await Task.Run(() => File.Copy(path, dest, false));
+                                await Task.Run(() => MediaPaths.Export(path, dest));
                             }
                         }
                         break;

@@ -10,7 +10,11 @@ public partial class Shell
             return;
         var threshold = DateTimeOffset.Now.AddDays(-s.Days).ToUnixTimeMilliseconds();
         var files = await Task.Run(() =>
-            lib.List().Where(e => e.Time < threshold && e.Bytes >= 0).ToArray()
+            lib.List()
+                .Where(e => e.Time < threshold && e.Bytes >= 0)
+                .Select(FileReview.Inspect)
+                .Where(r => r.Present)
+                .ToArray()
         );
         bool en = s.Lang == "en";
         using var form = new Form
@@ -27,9 +31,9 @@ public partial class Shell
             HorizontalScrollbar = true,
             CheckOnClick = true,
         };
-        foreach (var e in files)
+        foreach (var review in files)
             list.Items.Add(
-                $"{DateTimeOffset.FromUnixTimeMilliseconds(e.Time):d}   {e.Bytes / 1048576d:F2} MB    {e.Path}"
+                $"{DateTimeOffset.FromUnixTimeMilliseconds(review.Entry.Time):d}   {review.Length / 1048576d:F2} MB    {review.Entry.Path}"
             );
         var button = new Button
         {
@@ -65,11 +69,11 @@ public partial class Shell
         {
             await Task.Run(() =>
             {
-                foreach (var e in selected)
+                foreach (var review in selected)
                 {
-                    MediaPaths.Existing(e.Path);
-                    if (lib.Get(e.Id).Path != e.Path || new FileInfo(e.Path).Length != e.Bytes)
-                        throw new IOException(e.Path);
+                    if (!review.Confirm(lib))
+                        continue;
+                    var e = review.Entry;
                     FileSystem.DeleteFile(
                         e.Path,
                         UIOption.OnlyErrorDialogs,

@@ -179,6 +179,21 @@ public class Library
             JsonSerializer.Serialize(value, Json)
         );
 
+    public List<string> Clips()
+    {
+        try
+        {
+            var values = Read<List<string>>("clips") ?? [];
+            if (values.Count > 50 || values.Any(v => v == null || v.Length > 10000))
+                throw new InvalidDataException("Textos inválidos.");
+            return values;
+        }
+        catch (JsonException ex)
+        {
+            throw new InvalidDataException("Textos da área de transferência inválidos.", ex);
+        }
+    }
+
     public Item Get(string id)
     {
         var item = Read<Item>(id, true) ?? throw new Exception("Registro ausente");
@@ -369,7 +384,7 @@ public class Library
     {
         using var db = Open();
         using var q = db.CreateCommand();
-        q.CommandText = "SELECT data FROM listing ORDER BY created DESC";
+        q.CommandText = "SELECT data,id FROM listing ORDER BY created DESC";
         using var r = q.ExecuteReader();
         var result = new List<Item>();
         while (r.Read())
@@ -379,6 +394,8 @@ public class Library
             {
                 e = JsonSerializer.Deserialize<Item>(r.GetString(0), Json)
                     ?? throw new InvalidDataException();
+                if (e.Id != r.GetString(1))
+                    throw new InvalidDataException("ID inconsistente.");
                 MediaPaths.Validate(e);
             }
             catch (Exception ex)

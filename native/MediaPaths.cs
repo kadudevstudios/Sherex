@@ -43,6 +43,43 @@ public static class MediaPaths
         Library.Name(Path.GetFileNameWithoutExtension(e.Path), 120);
     }
 
+    public static void Export(string source, string destination)
+    {
+        Existing(source);
+        Local(destination);
+        if (
+            !Path.GetExtension(source)
+                .Equals(Path.GetExtension(destination), StringComparison.OrdinalIgnoreCase)
+        )
+            throw new InvalidDataException("Extensão inválida.");
+        string tmp = destination + "." + Guid.NewGuid().ToString("N") + ".partial";
+        using (
+            var output = new FileStream(tmp, FileMode.CreateNew, FileAccess.Write, FileShare.None)
+        )
+        {
+            try
+            {
+                using var input = File.OpenRead(source);
+                input.CopyTo(output);
+                output.Flush(true);
+            }
+            catch
+            {
+                output.Dispose();
+                File.Delete(tmp);
+                throw;
+            }
+        }
+        try
+        {
+            File.Move(tmp, destination);
+        }
+        finally
+        {
+            File.Delete(tmp);
+        }
+    }
+
     public static void Existing(string path)
     {
         Local(path);

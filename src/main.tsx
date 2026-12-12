@@ -209,7 +209,8 @@ function App() {
   useEffect(() => {
     call<Init>("init").then((i) => {
       init(i);
-      if (i.settings.fun) toast("O SHEREX ESTÁ OBSERVANDO…");
+      if (i.clipWarning) toast(i.clipWarning);
+      else if (i.settings.fun) toast("O SHEREX ESTÁ OBSERVANDO…");
     });
     refresh();
     events.add((e) => {

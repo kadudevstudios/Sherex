@@ -88,7 +88,16 @@ public static class Desktop
             new KeysConverter().ConvertFromInvariantString(s.Replace("Control+", "Ctrl+"))
             ?? Keys.None
         );
-        if ((k & Keys.KeyCode) == Keys.None)
+        if (
+            (k & Keys.KeyCode)
+                is Keys.None
+                    or Keys.ShiftKey
+                    or Keys.Menu
+                    or Keys.ControlKey
+                    or Keys.LWin
+                    or Keys.RWin
+            || (int)(k & Keys.KeyCode) > 254
+        )
             throw new Exception(s);
         return (
             (uint)(

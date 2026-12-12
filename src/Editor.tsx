@@ -64,8 +64,11 @@ export function Editor({
       list.length > 2 &&
       (list.length > 22 ||
         list.reduce((n, x) => n + x.width * x.height, 0) > 60000000)
-    )
-      list.shift();
+    ) {
+      const old = list.shift()!;
+      old.width = 0;
+      old.height = 0;
+    }
     stack.current = list;
     setPos(list.length - 1);
     sync(c);
@@ -98,12 +101,17 @@ export function Editor({
   }, [pos]);
   useEffect(() => {
     if (!source) return;
+    drag.current = [];
     const im = new Image();
     im.onload = () => {
       const c = ref.current!;
       c.width = im.width;
       c.height = im.height;
       c.getContext("2d")!.drawImage(im, 0, 0);
+      for (const old of stack.current) {
+        old.width = 0;
+        old.height = 0;
+      }
       stack.current = [clone(c)];
       setPos(0);
       sync(c);

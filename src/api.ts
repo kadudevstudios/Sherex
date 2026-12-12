@@ -38,6 +38,7 @@ export type Init = {
   conflicts: string[];
   screens: { w: number; h: number }[];
   clips: string[];
+  clipWarning?: string;
 };
 export type Library = {
   items: Entry[];
