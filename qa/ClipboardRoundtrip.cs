@@ -168,7 +168,7 @@ partial class QA
         if (rich.Rtf?.Contains(@"\pict") == true || rich.Rtf?.Contains(@"\object") == true)
             Console.WriteLine("PASS WinForms RichTextBox.Paste in separate process");
         else
-            Console.WriteLine("RichTextBox did not embed a picture");
+            throw new Exception("RichTextBox did not embed a picture");
         var doc = new System.Windows.Controls.RichTextBox();
         doc.Paste();
         using var ms = new System.IO.MemoryStream();

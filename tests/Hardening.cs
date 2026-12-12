@@ -114,6 +114,40 @@ static class Hardening
             Enumerable.Range(0, 12).All(i => lib.Read<int>("parallel" + i) == i),
             "concurrent sqlite"
         );
+        var review = FileReview.Inspect(entry);
+        Assert(review.Confirm(lib), "unchanged file accepted");
+        var copy = Path.Combine(root, "export" + Path.GetExtension(entry.Path));
+        MediaPaths.Export(entry.Path, copy);
+        Assert(
+            File.ReadAllBytes(copy).SequenceEqual(File.ReadAllBytes(entry.Path)),
+            "export contents"
+        );
+        Reject(() => MediaPaths.Export(entry.Path, copy), "no export overwrite");
+        Reject(() => MediaPaths.Export(entry.Path, copy + ".exe"), "reject extension mismatch");
+        Assert(!Directory.EnumerateFiles(root, "*.partial").Any(), "export cleanup");
+        var date = File.GetLastWriteTimeUtc(entry.Path);
+        File.SetLastWriteTimeUtc(entry.Path, date.AddMinutes(-1));
+        Reject(() => review.Confirm(lib), "same-size change during review");
+        File.SetLastWriteTimeUtc(entry.Path, date);
+        var moved = entry.Path + ".held";
+        File.Move(entry.Path, moved);
+        try
+        {
+            var missingReview = FileReview.Inspect(entry);
+            Assert(!missingReview.Confirm(lib), "missing can only be forgotten");
+            File.Move(moved, entry.Path);
+            Reject(() => missingReview.Confirm(lib), "reappearing file cannot be recycled");
+        }
+        finally
+        {
+            if (File.Exists(moved))
+                File.Move(moved, entry.Path);
+        }
+        Reject(() => Desktop.Parse("ShiftKey"), "modifier hotkey");
+        migrated.Set("clips", new object[] { null });
+        Reject(() => migrated.Clips(), "malformed clipboard list");
+        migrated.Set("clips", new[] { "QA" });
+        Assert(migrated.Clips().Single() == "QA", "manual clipboard persistence");
         var count = lib.List().Count;
         var files = Directory.GetFiles(s.Folder).Length;
         var bad = new Recorder(r, s with { Mic = "invalid-device-id" }, lib);
