@@ -64,6 +64,7 @@ class Tests
             Thread.Sleep(35);
         }
         var area = new Rectangle(f.PointToScreen(new Point(10, 10)), new Size(320, 180));
+        Hardening.WaitForSurface(f, area);
         using var snap = Desktop.Snap(area);
         Console.WriteLine(snap.GetPixel(60, 60));
         bool pixels = snap.GetPixel(60, 60).ToArgb() == Color.DarkOrange.ToArgb();
@@ -71,6 +72,11 @@ class Tests
             Console.WriteLine("FAIL region pixels");
         else
             Console.WriteLine("PASS region pixels");
+        if (args.Contains("--mic"))
+        {
+            Microphone.Verify(f, area, s, lib);
+            return;
+        }
         if (args.Contains("--loopback"))
         {
             Check(pixels, "test area");
@@ -122,6 +128,7 @@ class Tests
                 var e = job.GetAwaiter().GetResult();
                 Check(v == "cancel" ? e == null : e.Bytes > 0 && e.Seconds > 0.5, v);
             }
+        Hardening.Run(s, area, lib, f);
         Checks.More(snap, lib, s);
         f.Hide();
         UI.Run(root);

@@ -81,6 +81,22 @@ export function Editor({
     setPos(i);
   }
   useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (
+        !e.ctrlKey ||
+        e.target instanceof HTMLInputElement ||
+        !ref.current?.offsetWidth
+      )
+        return;
+      if (e.key.toLowerCase() === "z" || e.key.toLowerCase() === "y") {
+        e.preventDefault();
+        restore(pos + (e.shiftKey || e.key.toLowerCase() === "y" ? 1 : -1));
+      }
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, [pos]);
+  useEffect(() => {
     if (!source) return;
     const im = new Image();
     im.onload = () => {
@@ -277,6 +293,7 @@ export function Editor({
             <button
               disabled={!pos}
               title="Undo"
+              aria-label={t("Desfazer", "Undo") + " Ctrl+Z"}
               onClick={() => restore(pos - 1)}
             >
               <Undo2 />
@@ -284,6 +301,7 @@ export function Editor({
             <button
               disabled={pos >= stack.current.length - 1}
               title="Redo"
+              aria-label={t("Refazer", "Redo") + " Ctrl+Y"}
               onClick={() => restore(pos + 1)}
             >
               <Redo2 />
@@ -292,6 +310,7 @@ export function Editor({
           <div className="row">
             <b>{tools[tool][1]}</b>
             <input
+              aria-label={t("Cor", "Color")}
               type="color"
               value={color}
               onChange={(e) => tint(e.target.value)}
@@ -303,6 +322,7 @@ export function Editor({
               type="range"
               min={1}
               max={50}
+              aria-label={t("Espessura", "Thickness")}
               value={line}
               onChange={(e) => weight(+e.target.value)}
             />
@@ -331,6 +351,7 @@ export function Editor({
             <canvas
               ref={ref}
               onPointerDown={(e) => {
+                if (!e.isPrimary || e.button !== 0) return;
                 e.currentTarget.setPointerCapture(e.pointerId);
                 drag.current = [point(e)];
               }}
@@ -347,12 +368,14 @@ export function Editor({
           <div className="row">
             <input
               type="number"
+              aria-label={t("Largura", "Width")}
               value={w}
               onChange={(e) => width(+e.target.value)}
             />
             ×
             <input
               type="number"
+              aria-label={t("Altura", "Height")}
               value={h}
               onChange={(e) => height(+e.target.value)}
             />

@@ -16,7 +16,7 @@ public partial class Shell : Form
     static readonly string DefaultRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "KaduDev",
-        "Sherex"
+        "Sherex-Preview"
     );
     readonly Library lib;
     Settings s;
@@ -34,8 +34,28 @@ public partial class Shell : Form
     {
         Root = directory ?? DefaultRoot;
         lib = new Library(Root);
-        s = lib.Read<Settings>("settings") ?? new();
-        Text = "SHEREX";
+        try
+        {
+            s = lib.Read<Settings>("settings") ?? new();
+            s.Validate(false);
+        }
+        catch (Exception ex)
+            when (ex
+                    is JsonException
+                        or InvalidDataException
+                        or ArgumentException
+                        or FormatException
+                || ex.GetType() == typeof(Exception)
+            )
+        {
+            s = new Settings();
+            MessageBox.Show(
+                "Preferências inválidas. Padrões temporários ativados. O banco foi preservado.\n"
+                    + ex.Message,
+                "SHEREX"
+            );
+        }
+        Text = "SHEREX Preview";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size(1220, 810);
@@ -50,6 +70,21 @@ public partial class Shell : Form
                 );
                 var c = web.CoreWebView2;
                 c.Settings.AreDevToolsEnabled = false;
+                web.AllowExternalDrop = false;
+                c.Settings.AreHostObjectsAllowed = false;
+                c.PermissionRequested += (_, e) => e.State = CoreWebView2PermissionState.Deny;
+                c.DownloadStarting += (_, e) => e.Cancel = true;
+                c.NavigationCompleted += (_, e) =>
+                {
+                    if (
+                        !e.IsSuccess
+                        && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled
+                    )
+                        MessageBox.Show(
+                            "Falha ao carregar a interface local. Reinstale o pacote completo.",
+                            "SHEREX"
+                        );
+                };
                 c.Settings.AreDefaultContextMenusEnabled = false;
                 c.Settings.AreDefaultScriptDialogsEnabled = false;
                 c.Settings.AreBrowserAcceleratorKeysEnabled = false;
@@ -62,7 +97,7 @@ public partial class Shell : Form
                 c.NewWindowRequested += (_, e) => e.Handled = true;
                 c.WebMessageReceived += (_, e) =>
                 {
-                    if (e.Source == Url)
+                    if (e.Source == Url && c.Source == Url && !IsDisposed)
                     {
                         var msg = e.WebMessageAsJson;
                         BeginInvoke(() => Receive(msg));
@@ -179,7 +214,7 @@ public partial class Shell : Form
 
     void Send(object data)
     {
-        if (ready && !IsDisposed)
+        if (ready && !IsDisposed && !web.IsDisposed && web.CoreWebView2?.Source == Url)
             web.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(data, Library.Json));
     }
 
@@ -217,7 +252,16 @@ public partial class Shell : Form
         }
     }
 
-    static void Open(string p) => Process.Start(new ProcessStartInfo(p) { UseShellExecute = true });
+    static void Open(string p)
+    {
+        if (!p.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            MediaPaths.Local(p);
+            if (!Directory.Exists(p))
+                MediaPaths.Existing(p);
+        }
+        Process.Start(new ProcessStartInfo(p) { UseShellExecute = true });
+    }
 
     public static void Copy(Bitmap b) => Clipboard.SetDataObject(b, true, 5, 100);
 
@@ -229,6 +273,10 @@ public partial class Shell : Form
             throw new Exception("SHEREX • ocupado / busy");
         bool visible = Visible && WindowState != FormWindowState.Minimized;
         var cfg = s;
+        var monitor = mode is "all" or "active" or "region" or "scroll"
+            ? null
+            : Screen.AllScreens.ElementAtOrDefault(int.Parse(mode))?.DeviceName
+                ?? throw new InvalidOperationException("Monitor indisponível. Atualize a lista.");
         busy = true;
         try
         {
@@ -249,7 +297,8 @@ public partial class Shell : Form
                         "all" => SystemInformation.VirtualScreen,
                         "region" or "scroll" => Desktop.Select(),
                         "active" => Desktop.Active(),
-                        _ => Screen.AllScreens[int.Parse(mode)].Bounds,
+                        _ => Screen.AllScreens.FirstOrDefault(m => m.DeviceName == monitor)?.Bounds
+                            ?? throw new InvalidOperationException("Monitor desconectado."),
                     };
             if (area.IsEmpty)
                 return;
@@ -257,14 +306,16 @@ public partial class Shell : Form
             {
                 if (area.Width < 2 || area.Height < 2)
                     throw new Exception("Região inválida");
-                rec = new Recorder(area, cfg, lib);
+                var next = new Recorder(area, cfg, lib);
+                indicator = new RecordingBar(next, () => Navigate(2));
+                indicator.Show();
+                rec = next;
                 tick.Start();
                 Send(new { eventName = "page", page = 2 });
-                indicator = new RecordingBar(rec, () => Navigate(2));
-                indicator.Show();
+
+                _ = Record(rec);
                 Notify(cfg.Fun ? "VOU DESCOBRIR." : "REC");
                 WindowState = FormWindowState.Minimized;
-                _ = Record(rec);
                 return;
             }
             await Task.Delay(140);
@@ -314,7 +365,7 @@ public partial class Shell : Form
             indicator = null;
             tick.Stop();
             rec = null;
-            tray.Text = Text = "SHEREX";
+            tray.Text = Text = "SHEREX Preview";
             Send(new { eventName = "idle" });
             Restore();
         }
@@ -325,9 +376,11 @@ public partial class Shell : Form
         int id = 0;
         try
         {
-            using var json = JsonDocument.Parse(msg);
+            using var json = JsonDocument.Parse(msg, new JsonDocumentOptions { MaxDepth = 12 });
             var p = json.RootElement;
             id = p.GetProperty("id").GetInt32();
+            if (msg.Length > 180_000_000)
+                throw new InvalidDataException("Imagem grande demais para o editor.");
             ready = true;
             var result = await Dispatch(p.GetProperty("cmd").GetString()!, p);
             Send(new { id, result });

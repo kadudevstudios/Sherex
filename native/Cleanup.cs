@@ -67,6 +67,7 @@ public partial class Shell
             {
                 foreach (var e in selected)
                 {
+                    MediaPaths.Existing(e.Path);
                     if (lib.Get(e.Id).Path != e.Path || new FileInfo(e.Path).Length != e.Bytes)
                         throw new IOException(e.Path);
                     FileSystem.DeleteFile(

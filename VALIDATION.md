@@ -1,39 +1,74 @@
-# SHEREX 0.9.0 · validação local
+# SHEREX 0.9.1-rc.1 · validação de pré-lançamento
 
-12/12/2026 · Windows 11 Pro x64 · 1 monitor · Node 24.19.0 · .NET SDK 10.0.403 · FFmpeg 9.0.2 full · NSIS 3.04
+**Decisão em 12/12/2026 — manter a prévia.** A versão 1.0.0 ainda depende de compatibilidade em hardware adicional, testes de duração e revisão de distribuição. Os binários da 0.9.0 foram preservados.
 
-**Resultado** — Pré-lançamento funcional. O aceite final para distribuição pública permanece aberto.
+## Ambiente e método
 
-## Evidência de build
+Windows 11 Pro x64, build 26300, uma tela física 1920 × 1080, 96 DPI reportados pelo sistema, RTX 4060, 16 processadores lógicos. WebView2 Runtime 159.0.4402.55, .NET 10, FFmpeg full 9.0.2. Não foram alteradas as configurações de vídeo ou volume do usuário. Uma instalação 0.9.0 permaneceu em execução. Os testes usaram dados temporários e a Preview possui perfil separado.
 
-TypeScript, Vite e compilação C# Release concluídos. A compilação nativa terminou sem erros ou avisos. Vite avisou sobre a diretiva use client de lucide-react. Os ícones apareceram no WebView2. npm audit não apontou vulnerabilidades na instalação local. A primeira execução de vídeo revelou um fechamento prematuro do canal do FFmpeg. O ajuste foi validado com novas gravações.
+**Suíte executada na build** — [77 PASS e um SKIP](qa/results/build.log). As 50 verificações originais foram mantidas. As 27 novas cobrem caminhos, extensões, imagens, preferências, geometria, área ativa, migração, concorrência, áudio indisponível, falha de codificador e cancelamento. O SKIP pertence ao teste original que evita sobrescrever o clipboard ocupado. Um ensaio independente de cópia e colagem real passou. Não some as execuções repetidas para calcular a cobertura.
 
-- [Registro da build](release-build.log) com 43 verificações PASS antes da publicação.
-- [Suíte de integração ampliada](verification.log) com 50 verificações PASS e um SKIP. Ela inclui as 43 anteriores. Somente os testes foram ampliados depois da publicação.
-- [Teste adicional WASAPI](loopback.log) em saída secundária ociosa, sem microfone.
-- [Prévia da janela de testes](build/overview.png). As miniaturas laranja correspondem à janela usada para medir os pixels de captura.
+O primeiro teste de pixels encontrou uma superfície branca sobre a janela laranja. A suíte registrou [falha](qa/results/obstructed.txt). O teste passou a aguardar a cor conhecida em dois pontos antes de persistir arquivos, com espera limitada. A validação original continua ativa. Uma tentativa de medição com a janela de QA escondida também foi interrompida sem produzir resultado de desempenho.
 
-## Cobertura
+## Resultados funcionais
 
-| Área | Resultado observado |
+| Área | Evidência e limite |
 | --- | --- |
-| Captura | Dimensões da tela inteira e do monitor disponível, cor conhecida em área de 320 × 180, origem negativa por teste geométrico e arraste com Enter no overlay por eventos de teste. |
-| Imagens | Escrita e releitura de PNG, JPEG e WebP, renomeação, verificação de nomes inválidos, registro ausente após mover arquivo e detecção de 30 pixels de rolagem em imagens controladas. |
-| Dados | SQLite reaberto, preferências, miniaturas sob demanda, tamanho diário igual à soma em disco e persistência da ação de edição. |
-| Interface | Dashboard WebView2, oito destinos adicionais, prévia de histórico, editor, resize, desfazer, refazer, salvar cópia, QR de 512 px, mudança de idioma e fluxo em inglês. |
-| Atalhos | Conversão dos cinco padrões e colisão de registro Ctrl+Shift+F9. A janela instalada não reportou conflito. O disparo físico de cada combinação com outros apps em foco ainda precisa de teste. |
-| Vídeo | 320 × 180, 15 FPS, pausa, retomada, parada e cancelamento real. FFprobe confirmou H.264 em MP4 com 1,333 s, VP9 em WebM com 1,400 s e GIF com 1,400 s. |
-| Áudio | Seis saídas e duas entradas enumeradas. Loopback WASAPI com silêncio digital em dispositivo secundário sem sessão ativa. FFprobe confirmou H.264 + AAC a 48 kHz e VP9 + Opus a 48 kHz, cerca de 1,53 s cada. Não comprova volume, fidelidade ou sincronia perceptual. |
-| Clipboard | Ignorado para preservar conteúdo existente. A estação isolada de teste recebeu acesso negado pelo Windows. Não houve elevação. |
-| Instalação | Instalação silenciosa por usuário com saída 0. SHA-256 dos 32 arquivos instalados idêntico ao da árvore publicada. Atalho e registro do Windows conferidos, fabricante KaduDev Studios, versão 0.9.0. |
-| Inicialização | Executável instalado abriu, respondeu e exibiu a tela inicial vazia em português, conferida via UI Automation. A janela foi fechada para a bandeja e uma segunda abertura restaurou a instância já existente. |
-| Remoção | Processo de teste na bandeja encerrado pelo teste antes da remoção. Desinstalador com saída 0. Pasta, atalho e registro de desinstalação removidos. Banco em LocalAppData preservado. O programa não ficou instalado. |
+| Tela e região | Dimensões reais do desktop e do monitor, cor da região, limites de janela ativa e arraste com Enter pelo seletor. Foram testados cálculos de coordenadas físicas e origem negativa entre 100% e 200%. Não houve troca real de DPI nem conexão de um segundo monitor. |
+| Temporizador e rolagem | O teste de interface iniciou atraso de 3 s e cancelou sem criar arquivo. A união de quadros foi verificada com deslocamento conhecido. Falta matriz de aplicativos reais com rolagem. |
+| Imagens | PNG, JPEG e WebP foram codificados, reabertos e renomeados. Em uma amostra laranja originalmente RGB 255,140,0, a decodificação externa retornou 255,140,0 no PNG, 254,138,0 no JPEG e 253,139,0 no WebP. O arquivo movido foi marcado ausente. |
+| Clipboard | [Cópia pelo método de produção](qa/results/clipboard.txt) de imagem 144 × 81. Conferidos tamanho e pixel. O processo receptor executou Paste em RichTextBox WinForms e WPF e detectou imagem incorporada em RTF e XAML. Os bytes dos formatos preexistentes foram restaurados e conferidos em memória. Não foram testados Paint, Office ou aplicativos de mensagens. |
+| Gravação sem áudio | MP4 H.264, WebM VP9 e GIF em 320 × 180 a 15 FPS. Pausar, retomar, parar, cancelar e cancelar em pausa. [FFprobe](qa/results/probe.txt) confirmou 1,333 s, 1,400 s e 1,400 s, respectivamente. |
+| Microfone | [Dispositivo padrão real](qa/results/mic.txt). Vídeo H.264 de 1,933 s e faixa AAC estéreo 48 kHz de 1,920 s. Arquivo descartado após conferência. Sem reprodução, inspeção de fala ou avaliação de fidelidade. |
+| Sistema | [Loopback WASAPI](qa/results/loopback-probe.txt) de uma saída secundária ociosa com silêncio digital. AAC e Opus a 48 kHz. Seis saídas e duas entradas enumeradas. IDs inválidos foram recusados sem publicar arquivos. Ainda falta testar mistura simultânea, som não silencioso, remoção física e computador sem endpoints. |
+| Falhas | A suíte encerrou apenas o FFmpeg do processo de teste em gravação. A tarefa falhou e não surgiram novos arquivos finais ou registros. Outro ensaio [encerrou abruptamente o host de QA](qa/results/crash.txt). Zero arquivos finais e zero registros, com resíduo temporário que o teste removeu. Não foi simulada perda de energia. |
+| SQLite | Banco anterior com registro de teste preservado após criação da projeção, miniatura recuperável, exclusão sincronizada, 12 gravações paralelas, reabertura, preferências e consumo em disco. Não houve migração do perfil pessoal. |
+| Interface | [18 combinações](qa/results/screens.txt) de nove telas em 1204 × 771, tema escuro PT-BR, e 804 × 551, tema claro EN. Sem overflow horizontal do painel principal e sem botão visível sem nome pela heurística do teste. Não substitui testes com leitor de tela. Histórico, prévia, editor, redimensionar, desfazer/refazer, salvar, QR, idioma e workflow foram exercitados. |
+| Atalhos | Conversão dos padrões e detecção real de colisão. Não se confirmou cada atalho físico em todos os aplicativos. A versão anterior pode reter as combinações até sair da bandeja. |
 
-## Artefatos
+## Desempenho
 
-- `release/Sherex-Setup.exe` · 165.987.192 bytes · SHA-256 `FF782194816D86A57DCCAD69AA388078785CC73D89626056E05EDC66E35D2352`
-- `release/win-x64/Sherex.exe` · SHA-256 `BC90020A71C486097D9A2F9770D21BDD6F1E3D098C668868A82ABCD293266995`. A pasta completa contém 420.964.270 bytes.
+O par abaixo foi executado em sequência depois do empacotamento, com o mesmo programa de medição em Release e uma pasta nova para cada versão. Evidências da [0.9.0](qa/results/before-repeat.txt) e da [0.9.1-rc.1](qa/results/after-repeat.txt). Abertura mede da criação da janela à presença do painel no DOM. RAM é o conjunto de trabalho do host de QA, sem somar os processos WebView2. CPU é a soma amostrada do tempo de CPU do host e FFmpeg dividida pelo tempo de parede e pelos 16 processadores lógicos. A janela de teste também desenha uma animação. Os tempos de captura, salvamento e listagem são medianas de 15 repetições após aquecimento.
 
-## Pendências para aceite
+| Medida | 0.9.0 | 0.9.1-rc.1 |
+| --- | ---: | ---: |
+| Painel pronto | 2.707 ms | 2.674 ms |
+| RAM em repouso | 76,7 MiB | 77,3 MiB |
+| CPU do host em repouso, 3 s | 0,00% | 0,00% |
+| Captura 1920 × 1080 em memória | 20,31 ms | 20,42 ms |
+| Salvar PNG 640 × 360 com registro | 8,87 ms | 9,94 ms |
+| Listar 1.016 registros | 51,27 ms | 11,65 ms |
+| Pico amostrado do host ao gravar | 123,5 MiB | 123,9 MiB |
+| Pico amostrado do FFmpeg | 50,5 MiB | 50,8 MiB |
+| CPU média durante o clipe | 1,88% | 2,28% |
+| MP4 640 × 360, 30 FPS, 12 s | 182.372 bytes | 187.156 bytes |
+| Instalador | 165.987.192 bytes | 115.398.819 bytes |
 
-Executar os testes manuais em DEVELOPMENT.md, principalmente microfone e mistura, clipboard em perfil vazio, Windows 10, múltiplos monitores e escalas diferentes. Exercitar rolagem ponta a ponta, gatilhos físicos, edição completa e sessões longas. O instalador foi validado em modo silencioso em uma máquina com WebView2. Não houve teste dos diálogos do assistente em máquina limpa. A cobertura de inglês é parcial. Faltam assinatura digital, revisão dos avisos de terceiros e preparação das fontes correspondentes do FFmpeg para publicação. Nenhuma distribuição externa foi realizada.
+A lista ficou 77,3% mais rápida nesse cenário de 16 arquivos existentes e 1.000 referências ausentes na mesma pasta. É a chamada de listagem nativa, sem renderização das miniaturas. A primeira tentativa com validação de cada caminho e consultas individuais [levou 56,62 ms](qa/results/after.txt). A correção agrupa a enumeração por diretório e preserva a validação. Não extrapolar para bibliotecas de milhares de arquivos reais em discos diferentes.
+
+O salvamento de PNG custou 1,07 ms a mais no par final e a CPU de gravação subiu 0,40 ponto percentual. O novo fluxo usa arquivo temporário, flush, renomeação e atualização da projeção. Não há evidência para atribuir toda a variação a uma causa. Houve dispersão entre repetições, incluindo [uma rodada sob carga](qa/results/final.txt) e [uma rodada após o empacotamento](qa/results/after-idle.txt). Valores de 0,00% são arredondados. O conteúdo de cada clipe varia com o agendamento e a superfície visível.
+
+## Gravações mais longas
+
+- [MP4](qa/results/soak-probe.txt) sem áudio, 640 × 360 a 30 FPS, 299,967 s, 8.999 quadros decodificados e 2.347.022 bytes. [Amostras](qa/results/soak.txt) mostram 87,2 MiB de pico do processo e 53,6 MiB do FFmpeg. CPU de 1,93%. O ensaio ocorreu durante o desenvolvimento da RC, antes dos últimos ajustes de biblioteca e da nomenclatura do arquivo intermediário.
+- [WebM](qa/results/webm-probe.txt) sem áudio, mesma resolução e FPS, 119,966 s, 3.599 quadros decodificados e 1.379.898 bytes. [Amostras](qa/results/webm.txt) mostram picos de 86,3 MiB e 90,2 MiB e CPU de 2,10%. Foi executado durante a compressão do instalador.
+- [GPU](qa/results/gpu.csv) em 60 amostras do nvidia-smi durante o ensaio MP4. Média global de 1,6%, pico de 6% e utilização do encoder da GPU de 0%. O FFmpeg usa codificadores por software. Os dados incluem outros processos do desktop. Não há linha de base comparável de GPU para a 0.9.0.
+
+Não foi comprovada estabilidade em jornadas de horas, 4K, 60 FPS, HDR, disco cheio, suspensão, troca de dispositivo, bloqueio de sessão ou vários monitores. As medições não excluem vazamentos lentos.
+
+## Distribuição e integridade
+
+O [teste do instalador](qa/results/install.txt) usou modo silencioso no Windows 11 com WebView2 presente. O pacote instalou com código 0, publicou a chave e o atalho corretos e os 42 arquivos instalados coincidiram por SHA-256. O dashboard instalado ficou observável em 3.095 ms via UI Automation. Reexecutar o instalador com a Preview aberta retornou código 3. Fechar para bandeja e reabrir funcionaram. O teste encerrou sua instância e desinstalou com código 0. Pasta, registro e atalho da Preview foram removidos e o perfil local foi mantido. A instalação original continuou aberta.
+
+O instalador é 30,5% menor com LZMA e retirada dos XMLs de documentação WebView2. A árvore publicada ocupa 420.550.208 bytes. FFmpeg permaneceu completo. A verificação Authenticode informou NotSigned. Os [hashes](release/0.9.1-rc.1/SHA256SUMS.txt) foram comparados novamente após instalar.
+
+Os relatórios [npm](qa/results/npm.txt) e [NuGet](qa/results/nuget.txt) não apontaram vulnerabilidades conhecidas nas fontes consultadas. Isso não cobre falhas inéditas ou uma auditoria dos binários nativos. Vite apresentou avisos sobre a diretiva use client de Lucide, sem impedir o build ou a exibição dos ícones.
+
+## Critérios em aberto
+
+1. Repetir em Windows 10 e 11 limpos, com e sem WebView2, monitores físicos múltiplos, DPI misto e resoluções variadas.
+2. Validar várias horas de gravação com movimento e áudio consentido, incluindo mistura, sincronia, desconexão, falhas de disco e recuperação de temporários. Verificar se a regressão de CPU e escrita se reproduz em ambiente controlado.
+3. Testar rolagem, todos os instrumentos do editor, atalhos reais em segundo plano, acessibilidade com leitor de tela e cenários de atualização e remoção interativos.
+4. Revisar superfície de rede em execução e obrigações de licenças, preparar fontes correspondentes, assinatura e novo teste dos binários assinados. Ver [segurança](SECURITY.md) e [licenças](LICENSES.md).
+
+Até concluir essas etapas, a recomendação é uso local de avaliação. Não houve publicação externa.

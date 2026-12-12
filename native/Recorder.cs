@@ -13,7 +13,7 @@ sealed class Track : IDisposable
     readonly object gate = new();
     bool done;
     public string FileName { get; }
-    public Exception? Error;
+    public volatile Exception? Error;
 
     public Track(string id, bool loop, string file, Stopwatch clock)
     {
@@ -21,7 +21,15 @@ sealed class Track : IDisposable
         using var en = new MMDeviceEnumerator();
         using var dev = en.GetDevice(id);
         input = loop ? new WasapiLoopbackCapture(dev) : new WasapiCapture(dev);
-        writer = new WaveFileWriter(file, input.WaveFormat);
+        try
+        {
+            writer = new WaveFileWriter(file, input.WaveFormat);
+        }
+        catch
+        {
+            input.Dispose();
+            throw;
+        }
         input.RecordingStopped += (_, e) =>
         {
             if (e.Exception != null)
@@ -31,10 +39,12 @@ sealed class Track : IDisposable
         {
             lock (gate)
             {
-                if (done || !clock.IsRunning)
+                if (done || Error != null || !clock.IsRunning)
                     return;
                 try
                 {
+                    if (writer.Length > 4_200_000_000L)
+                        throw new IOException("Limite da faixa de áudio WAV atingido.");
                     var f = writer.WaveFormat;
                     long gap =
                         (long)(clock.Elapsed.TotalSeconds * f.SampleRate) * f.BlockAlign
@@ -133,6 +143,49 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
             .ToArray();
     }
 
+    static async Task<string> Errors(Process process)
+    {
+        var text = new System.Text.StringBuilder();
+        var buffer = new char[2048];
+        int n;
+        while ((n = await process.StandardError.ReadAsync(buffer)) != 0)
+        {
+            text.Append(buffer, 0, n);
+            if (text.Length > 4096)
+                text.Remove(0, text.Length - 4096);
+        }
+        return text.ToString().Trim();
+    }
+
+    static async Task Wait(Process process, TimeSpan timeout)
+    {
+        try
+        {
+            await process.WaitForExitAsync().WaitAsync(timeout);
+        }
+        catch (TimeoutException)
+        {
+            if (!process.HasExited)
+                process.Kill(true);
+            await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            throw new TimeoutException("FFmpeg não respondeu. Gravação interrompida.");
+        }
+    }
+
+    static async Task Write(Process process, Stream stream, byte[] bytes)
+    {
+        try
+        {
+            await stream.WriteAsync(bytes.AsMemory()).AsTask().WaitAsync(TimeSpan.FromSeconds(15));
+        }
+        catch (TimeoutException)
+        {
+            if (!process.HasExited)
+                process.Kill(true);
+            throw new TimeoutException("FFmpeg parou de consumir os quadros.");
+        }
+    }
+
     static Process Start(IEnumerable<string> args, bool pipe)
     {
         var p = new ProcessStartInfo(Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe"))
@@ -142,18 +195,34 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
             RedirectStandardInput = pipe,
             RedirectStandardError = true,
         };
-        foreach (var a in new[] { "-hide_banner", "-loglevel", "error", "-n" }.Concat(args))
+        foreach (
+            var a in new[]
+            {
+                "-xerror",
+                "-nostdin",
+                "-hide_banner",
+                "-loglevel",
+                "error",
+                "-n",
+            }.Concat(args)
+        )
             p.ArgumentList.Add(a);
         return Process.Start(p) ?? throw new Exception("FFmpeg");
     }
 
     public async Task<Item?> Run()
     {
+        MediaPaths.Size(rect.Width, rect.Height);
+        if (rect.Width < 2 || rect.Height < 2 || (long)rect.Width * rect.Height > 50_000_000)
+            throw new ArgumentException("Área de gravação inválida.");
         var file = Library.Target(s, s.Video);
-        var tmp = Directory.CreateTempSubdirectory("Sherex-").FullName;
+
         var tracks = new List<Track>();
         var w = (s.Width == 0 ? rect.Width : s.Width) & ~1;
         var h = (int)Math.Clamp(Math.Round(rect.Height * w / (double)rect.Width / 2), 1, 8192) * 2;
+        if ((long)w * h > 50_000_000)
+            throw new ArgumentException("Resolução muito grande.");
+        var tmp = Directory.CreateTempSubdirectory("Sherex-").FullName;
         string stage = Path.Combine(tmp, "frames." + s.Video);
         try
         {
@@ -204,7 +273,7 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
             var buf = new byte[checked(rect.Width * rect.Height * 4)];
             long n = 0;
             using var proc = Start(args, true);
-            var errors = proc.StandardError.ReadToEndAsync();
+            var errors = Errors(proc);
             lock (state)
             {
                 if (!stop)
@@ -219,7 +288,11 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
                         if (t.Error != null)
                             throw t.Error;
                     if (proc.HasExited)
-                        throw new Exception(await errors);
+                        throw new IOException("FFmpeg encerrou antes da parada. " + await errors);
+                    if ((Clock.Elapsed.TotalSeconds - n / (double)s.Fps) > 10)
+                        throw new IOException(
+                            "Codificação atrasada em mais de 10 s. Reduza FPS ou resolução."
+                        );
                     if (!stop && (!Clock.IsRunning || n > Clock.Elapsed.TotalSeconds * s.Fps))
                     {
                         await Task.Delay(3);
@@ -229,7 +302,7 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
                         g.CopyFromScreen(rect.Location, Point.Empty, rect.Size);
                     else
                     {
-                        await stream.WriteAsync(buf);
+                        await Write(proc, stream, buf);
                         n++;
                         continue;
                     }
@@ -251,7 +324,7 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
                     {
                         frame.UnlockBits(data);
                     }
-                    await stream.WriteAsync(buf);
+                    await Write(proc, stream, buf);
                     n++;
                 }
             }
@@ -264,15 +337,20 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
                 }
                 finally
                 {
-                    await proc.WaitForExitAsync();
+                    await Wait(proc, TimeSpan.FromSeconds(30));
                     foreach (var track in tracks)
                         track.Dispose();
                 }
             }
-            if (cancel || n == 0)
+            if (cancel)
                 return null;
             if (proc.ExitCode != 0)
-                throw new Exception(await errors);
+                throw new IOException("Falha no FFmpeg. " + await errors);
+            if (n == 0)
+                return null;
+            foreach (var t in tracks)
+                if (t.Error != null)
+                    throw t.Error;
             if (tracks.Count > 0)
             {
                 string combined = Path.Combine(tmp, "audio." + s.Video);
@@ -294,13 +372,27 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
                     combined,
                 ]);
                 using var p = Start(mux, false);
-                string err = await p.StandardError.ReadToEndAsync();
-                await p.WaitForExitAsync();
+                var reader = Errors(p);
+                await Wait(p, TimeSpan.FromSeconds(Math.Max(60, Clock.Elapsed.TotalSeconds / 3)));
+                string err = await reader;
                 if (p.ExitCode != 0)
                     throw new Exception(err);
                 stage = combined;
             }
-            File.Move(stage, file);
+            if (!stop || new FileInfo(stage).Length == 0)
+                throw new IOException("Gravação incompleta.");
+            // Copy across volumes into a unique sibling before exposing the final extension.
+            var pending = file + "." + Guid.NewGuid().ToString("N") + ".partial";
+            try
+            {
+                File.Move(stage, pending);
+                File.Move(pending, file);
+            }
+            finally
+            {
+                if (File.Exists(pending))
+                    File.Delete(pending);
+            }
             return library.Add(
                 file,
                 preview,

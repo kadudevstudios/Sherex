@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import QRCode from "qrcode";
 import {
@@ -156,7 +156,10 @@ function Tools({
               {v.slice(0, 35)}
               <Copy />
             </button>
-            <button onClick={() => update(i)}>
+            <button
+              aria-label={t("Remover texto", "Remove text")}
+              onClick={() => update(i)}
+            >
               <Trash2 />
             </button>
           </div>
@@ -172,7 +175,22 @@ function App() {
     [clock, time] = useState<Clock>(),
     [source, setSource] = useState<Source>(),
     [message, notify] = useState("");
-  const refresh = async () => setDB(await call("state"));
+  const sequence = useRef(0);
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = async () => {
+    const n = ++sequence.current;
+    setRefreshing(true);
+    try {
+      const next = await call<Library>("state");
+      if (sequence.current === n) setDB(next);
+    } finally {
+      if (sequence.current === n) setRefreshing(false);
+    }
+  };
+  useEffect(() => {
+    document.documentElement.lang =
+      initial?.settings.lang === "en" ? "en" : "pt-BR";
+  }, [initial?.settings.lang]);
   async function edit(e: Entry) {
     setSource({
       src: await call("image", { key: e.id }),
@@ -228,9 +246,12 @@ function App() {
   }, [page]);
   if (!initial || !db)
     return (
-      <div className="loading">
+      <div className="loading" role="status">
         <img src="/mark.svg" />
-        {message || "SHEREX"}
+        {message || "SHEREX · Carregando…"}{" "}
+        {message && (
+          <button onClick={() => location.reload()}>Tentar novamente</button>
+        )}
       </div>
     );
   const s = initial.settings,
@@ -286,8 +307,16 @@ function App() {
             )}
             {i === 7 && <div className="spacer" />}
             <button
+              aria-current={page === i ? "page" : undefined}
               className={page === i ? "on" : ""}
-              title={[undefined, s.keys[4], s.keys[3]][i]}
+              aria-label={pages[i]}
+              title={
+                [
+                  pages[i],
+                  [pages[i], s.keys[4]].join(" · "),
+                  [pages[i], s.keys[3]].join(" · "),
+                ][i] ?? pages[i]
+              }
               onClick={() => {
                 go(i);
                 if (i === 3 && s.fun) toast("OLHA QUANTA COISA EU GUARDEI.");
@@ -301,7 +330,7 @@ function App() {
           </React.Fragment>
         ))}
         <div className="studio">
-          KaduDev Studios <small>v0.9.0</small>
+          KaduDev Studios <small>v0.9.1 RC1</small>
         </div>
       </aside>
       <div className="workspace">
@@ -311,7 +340,10 @@ function App() {
           <ChevronRight />
           <b>{pages[page]}</b>
           <div className="push row">
-            <button className="status" onClick={() => go(clock ? 2 : 7)}>
+            <button
+              className={clock ? "status live" : "status"}
+              onClick={() => go(clock ? 2 : 7)}
+            >
               <i />
               {clock
                 ? (clock.paused ? "II " : "REC ") + duration(clock.seconds)
@@ -320,6 +352,8 @@ function App() {
             <button
               className="icon"
               title={t("Atualizar", "Refresh")}
+              disabled={refreshing}
+              aria-busy={refreshing}
               onClick={refresh}
             >
               <RefreshCw />

@@ -20,6 +20,9 @@ public static class Desktop
     [DllImport("user32.dll")]
     static extern bool UnregisterHotKey(IntPtr h, int id);
 
+    [DllImport("dwmapi.dll")]
+    static extern int DwmGetWindowAttribute(IntPtr hwnd, int attribute, out RECT rect, int size);
+
     struct RECT
     {
         public int L,
@@ -30,16 +33,27 @@ public static class Desktop
 
     public static Rectangle Active()
     {
-        if (!GetWindowRect(GetForegroundWindow(), out var a))
+        var window = GetForegroundWindow();
+        if (
+            window == 0
+            || (
+                DwmGetWindowAttribute(window, 9, out var a, Marshal.SizeOf<RECT>()) != 0
+                && !GetWindowRect(window, out a)
+            )
+        )
             throw new Exception("Janela indisponível");
-        return Rectangle.Intersect(
+        var bounds = Rectangle.Intersect(
             SystemInformation.VirtualScreen,
             Rectangle.FromLTRB(a.L, a.T, a.R, a.B)
         );
+        if (bounds.Width < 1 || bounds.Height < 1)
+            throw new Exception("Janela fora da tela");
+        return bounds;
     }
 
     public static Bitmap Snap(Rectangle r)
     {
+        MediaPaths.Size(r.Width, r.Height);
         var b = new Bitmap(r.Width, r.Height, PixelFormat.Format32bppRgb);
         try
         {
@@ -158,6 +172,7 @@ public static class Desktop
                     next.Clone(new Rectangle(0, r.Height - dy, r.Width, dy), next.PixelFormat)
                 );
                 height += dy;
+                MediaPaths.Size(r.Width, height);
                 if (i == 0)
                     parts[0] = Replace(parts[0], next, parts);
                 else
@@ -170,6 +185,7 @@ public static class Desktop
                 throw new Exception(
                     "A página não rolou ou não foi possível identificar a sobreposição."
                 );
+            MediaPaths.Size(r.Width, height);
             var output = new Bitmap(r.Width, height);
             using var g = Graphics.FromImage(output);
             int top = 0;
@@ -233,6 +249,12 @@ class Selector : Form
             Bounds = desktop;
             Activate();
         };
+        DpiChanged += (_, _) =>
+            BeginInvoke(() =>
+            {
+                if (!IsDisposed)
+                    Bounds = desktop;
+            });
         MouseDown += (_, e) =>
         {
             if (e.Button == MouseButtons.Right)
@@ -257,7 +279,18 @@ class Selector : Form
                 );
             Invalidate();
         };
-        MouseUp += (_, _) => start = null;
+        MouseUp += (_, e) =>
+        {
+            if (start.HasValue)
+            {
+                selection = Rectangle.Intersect(
+                    ClientRectangle,
+                    Desktop.Between(start.Value, e.Location)
+                );
+                Invalidate();
+            }
+            start = null;
+        };
         KeyDown += (_, e) =>
         {
             if (e.KeyCode == Keys.Z)

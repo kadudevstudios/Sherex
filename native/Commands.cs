@@ -31,6 +31,12 @@ public partial class Shell
                     }),
                     clips = lib.Read<string[]>("clips") ?? [],
                 };
+            case "screens":
+                return Screen.AllScreens.Select(x => new
+                {
+                    w = x.Bounds.Width,
+                    h = x.Bounds.Height,
+                });
             case "audio":
                 return await Task.Run(() =>
                     new
@@ -53,9 +59,9 @@ public partial class Shell
                         @"Software\Microsoft\Windows\CurrentVersion\Run"
                     );
                     if (next.Startup)
-                        key.SetValue("Sherex", "\"" + Application.ExecutablePath + "\"");
+                        key.SetValue("SherexPreview", "\"" + Application.ExecutablePath + "\"");
                     else
-                        key.DeleteValue("Sherex", false);
+                        key.DeleteValue("SherexPreview", false);
                 }
                 lib.Set("settings", next);
                 s = next;
@@ -153,6 +159,8 @@ public partial class Shell
             case "copyData":
             {
                 var str = Str("data");
+                if (!str.StartsWith("data:image/png;base64,", StringComparison.Ordinal))
+                    throw new InvalidDataException("Esperado PNG em base64.");
                 using var b = await Task.Run(() =>
                     Library.Decode(Convert.FromBase64String(str[(str.IndexOf(',') + 1)..]))
                 );
@@ -174,6 +182,8 @@ public partial class Shell
             {
                 var e = lib.Get(Str("key"));
                 var path = e.Path;
+                if (cmd is not ("delete" or "locate"))
+                    MediaPaths.Existing(path);
                 if (
                     Path.GetExtension(path)
                     is not (".png" or ".jpg" or ".webp" or ".gif" or ".mp4" or ".webm")
@@ -212,6 +222,8 @@ public partial class Shell
                         )
                         {
                             if (File.Exists(path))
+                                MediaPaths.Existing(path);
+                            if (File.Exists(path))
                                 FileSystem.DeleteFile(
                                     path,
                                     UIOption.OnlyErrorDialogs,
@@ -234,6 +246,11 @@ public partial class Shell
                             if (d.ShowDialog(this) == DialogResult.OK)
                             {
                                 var dest = d.FileName;
+                                MediaPaths.Local(dest);
+                                if (File.Exists(dest))
+                                    throw new IOException(
+                                        "Escolha um nome livre para preservar o arquivo existente."
+                                    );
                                 if (
                                     !Path.GetExtension(dest)
                                         .Equals(

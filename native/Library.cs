@@ -18,7 +18,7 @@ public record Settings
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "KaduDev",
-            "Sherex",
+            "Sherex-Preview",
             "Captures"
         );
     public string Prefix { get; init; } = "Sherex";
@@ -38,13 +38,27 @@ public record Settings
     ["PrintScreen", "Control+PrintScreen", "Alt+PrintScreen", "Control+Shift+R", "Control+Shift+S"];
     public string Link { get; init; } = "";
 
-    public void Validate()
+    public void Validate(bool requireFolder = true)
     {
+        MediaPaths.Local(Folder);
+        if (
+            Lang is not ("pt" or "en")
+            || Theme is not ("dark" or "light")
+            || After is not ("save" or "copy" or "edit" or "folder")
+            || Keys == null
+            || Keys.Any(k => k == null || k.Length > 64)
+            || Mic == null
+            || Sound == null
+            || Link == null
+            || !double.IsFinite(Limit)
+        )
+            throw new InvalidDataException("Preferências inválidas.");
         if (
             !Path.IsPathFullyQualified(Folder)
             || !Regex.IsMatch(Folder, @"^[A-Za-z]:\\")
             || (
-                !Directory.Exists(Folder)
+                requireFolder
+                && !Directory.Exists(Folder)
                 && !Directory.Exists(Path.GetDirectoryName(Folder) ?? Folder)
             )
         )
@@ -65,7 +79,12 @@ public record Settings
             throw new Exception("Configuração inválida");
         if (
             Link != ""
-            && (!Uri.TryCreate(Link, UriKind.Absolute, out var u) || u.Scheme != "https")
+            && (
+                !Uri.TryCreate(Link, UriKind.Absolute, out var u)
+                || u.Scheme != "https"
+                || u.UserInfo != ""
+                || string.IsNullOrWhiteSpace(u.Host)
+            )
         )
             throw new Exception("HTTPS obrigatório");
     }
@@ -94,17 +113,42 @@ public class Library
         connection = new SqliteConnectionStringBuilder
         {
             DataSource = Path.Combine(root, "library.db"),
+            DefaultTimeout = 4,
         }.ToString();
         Run(
-            "CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,data TEXT);CREATE TABLE IF NOT EXISTS prefs(id TEXT PRIMARY KEY,data TEXT);CREATE TABLE IF NOT EXISTS usage(day TEXT PRIMARY KEY,size INTEGER)"
+            "CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,data TEXT);CREATE TABLE IF NOT EXISTS prefs(id TEXT PRIMARY KEY,data TEXT);CREATE TABLE IF NOT EXISTS usage(day TEXT PRIMARY KEY,size INTEGER);"
+        );
+        // Keep 0.9.0 records intact. The projection never embeds thumbnails and is updated in the same transaction.
+        Run(
+            """
+            BEGIN IMMEDIATE;
+            CREATE TABLE IF NOT EXISTS listing(id TEXT PRIMARY KEY,created INTEGER,data TEXT NOT NULL);
+            CREATE INDEX IF NOT EXISTS byCreated ON listing(created DESC);
+            CREATE TRIGGER IF NOT EXISTS listInsert AFTER INSERT ON items BEGIN
+            INSERT OR REPLACE INTO listing VALUES(NEW.id,json_extract(NEW.data,'$.time'),json_set(NEW.data,'$.thumb','')); END;
+            CREATE TRIGGER IF NOT EXISTS listUpdate AFTER UPDATE ON items BEGIN
+            DELETE FROM listing WHERE id=OLD.id;
+            INSERT OR REPLACE INTO listing VALUES(NEW.id,json_extract(NEW.data,'$.time'),json_set(NEW.data,'$.thumb','')); END;
+            CREATE TRIGGER IF NOT EXISTS listDelete AFTER DELETE ON items BEGIN DELETE FROM listing WHERE id=OLD.id; END;
+            INSERT OR IGNORE INTO listing SELECT id,json_extract(data,'$.time'),json_set(data,'$.thumb','') FROM items WHERE NOT EXISTS (SELECT 1 FROM listing WHERE listing.id=items.id) AND json_valid(data);
+            COMMIT;
+            """
         );
     }
 
     SqliteConnection Open()
     {
         var db = new SqliteConnection(connection);
-        db.Open();
-        return db;
+        try
+        {
+            db.Open();
+            return db;
+        }
+        catch
+        {
+            db.Dispose();
+            throw;
+        }
     }
 
     void Run(string sql, params object[] args)
@@ -135,13 +179,26 @@ public class Library
             JsonSerializer.Serialize(value, Json)
         );
 
-    public Item Get(string id) => Read<Item>(id, true) ?? throw new Exception("Registro ausente");
+    public Item Get(string id)
+    {
+        var item = Read<Item>(id, true) ?? throw new Exception("Registro ausente");
+        if (item.Id != id)
+            throw new InvalidDataException("ID inválido");
+        MediaPaths.Validate(item);
+        return item;
+    }
 
-    public static string Name(string s)
+    public static string Name(string s, int max = 80)
     {
         if (
-            !Regex.IsMatch(s, @"^[\p{L}\p{N}_-][\p{L}\p{N}_ -]{0,79}$")
-            || Regex.IsMatch(s, @"^(CON|PRN|AUX|NUL|COM\d|LPT\d)$", RegexOptions.IgnoreCase)
+            string.IsNullOrEmpty(s)
+            || s.Length > max
+            || !Regex.IsMatch(s, @"^[\p{L}\p{N}_-][\p{L}\p{N}_ -]{0,119}$")
+            || Regex.IsMatch(
+                s,
+                @"^(CON|PRN|AUX|NUL|COM[0-9¹²³]|LPT[0-9¹²³])$",
+                RegexOptions.IgnoreCase
+            )
             || s.Trim() != s
         )
             throw new Exception("Nome inválido");
@@ -151,6 +208,8 @@ public class Library
     public static string Target(Settings s, string ext)
     {
         s.Validate();
+        if (ext is not ("jpg" or "webp" or "png" or "mp4" or "webm" or "gif"))
+            throw new InvalidDataException("Extensão inválida");
         Directory.CreateDirectory(s.Folder);
         return Path.Combine(
             s.Folder,
@@ -167,30 +226,94 @@ public class Library
 
     public static Bitmap Decode(byte[] bytes)
     {
-        using var sk = SKBitmap.Decode(bytes) ?? throw new Exception("Imagem inválida");
+        if (bytes.Length > MediaPaths.MaxBytes)
+            throw new InvalidDataException("Imagem maior que 128 MiB.");
+        using var source = new MemoryStream(bytes, false);
+        using var codec = SKCodec.Create(source)
+            ?? throw new InvalidDataException("Imagem inválida");
+        MediaPaths.Size(codec.Info.Width, codec.Info.Height);
+        using var sk = SKBitmap.Decode(codec) ?? throw new Exception("Imagem inválida");
         using var data = sk.Encode(SKEncodedImageFormat.Png, 100);
         using var m = data.AsStream();
         using var b = new Bitmap(m);
         return new Bitmap(b);
     }
 
-    public static Bitmap Load(string path) => Decode(File.ReadAllBytes(path));
+    public static Bitmap Load(string path)
+    {
+        MediaPaths.Existing(path);
+        using var file = File.OpenRead(path);
+        if (file.Length > MediaPaths.MaxBytes)
+            throw new InvalidDataException("Imagem maior que 128 MiB.");
+        var bytes = new byte[(int)file.Length];
+        file.ReadExactly(bytes);
+        return Decode(bytes);
+    }
 
     public Item Save(Bitmap b, Settings s, string kind = "shot")
     {
         string path = Target(s, s.Format);
-        var bytes = Png(b);
-        if (s.Format != "png")
+        MediaPaths.Size(b.Width, b.Height);
+        string tmp = path + ".partial";
+        using (var f = new FileStream(tmp, FileMode.CreateNew))
         {
-            using var sk = SKBitmap.Decode(bytes);
-            using var encoded = sk.Encode(
-                s.Format == "jpg" ? SKEncodedImageFormat.Jpeg : SKEncodedImageFormat.Webp,
-                s.Quality
-            ) ?? throw new Exception("Encoder indisponível");
-            bytes = encoded.ToArray();
+            try
+            {
+                if (s.Format == "png")
+                    b.Save(f, ImageFormat.Png);
+                else
+                {
+                    var bits = b.LockBits(
+                        new Rectangle(Point.Empty, b.Size),
+                        ImageLockMode.ReadOnly,
+                        PixelFormat.Format32bppPArgb
+                    );
+                    try
+                    {
+                        using var sk = new SKBitmap();
+                        if (
+                            !sk.InstallPixels(
+                                new SKImageInfo(
+                                    b.Width,
+                                    b.Height,
+                                    SKColorType.Bgra8888,
+                                    SKAlphaType.Premul
+                                ),
+                                bits.Scan0,
+                                bits.Stride
+                            )
+                        )
+                            throw new IOException("Falha ao acessar pixels");
+                        using var encoded = sk.Encode(
+                            s.Format == "jpg"
+                                ? SKEncodedImageFormat.Jpeg
+                                : SKEncodedImageFormat.Webp,
+                            s.Quality
+                        ) ?? throw new IOException("Encoder indisponível");
+                        encoded.SaveTo(f);
+                    }
+                    finally
+                    {
+                        b.UnlockBits(bits);
+                    }
+                }
+                f.Flush(true);
+            }
+            catch
+            {
+                f.Close();
+                File.Delete(tmp);
+                throw;
+            }
         }
-        using (var f = new FileStream(path, FileMode.CreateNew))
-            f.Write(bytes);
+        try
+        {
+            File.Move(tmp, path);
+        }
+        finally
+        {
+            File.Delete(tmp);
+        }
         return Add(path, b, kind, 0);
     }
 
@@ -223,6 +346,7 @@ public class Library
 
     public void Rename(Item e, string name)
     {
+        MediaPaths.Existing(e.Path);
         var p = Path.Combine(
             Path.GetDirectoryName(e.Path)!,
             Name(name) + Path.GetExtension(e.Path)
@@ -241,35 +365,100 @@ public class Library
 
     public void Forget(Item e) => Run("DELETE FROM items WHERE id=$0", e.Id);
 
-    public List<Item> List()
+    public List<Item> List(Action? invalid = null)
     {
         using var db = Open();
         using var q = db.CreateCommand();
-        q.CommandText =
-            "SELECT json_set(data,'$.thumb','') FROM items ORDER BY json_extract(data,'$.time') DESC";
+        q.CommandText = "SELECT data FROM listing ORDER BY created DESC";
         using var r = q.ExecuteReader();
         var result = new List<Item>();
         while (r.Read())
         {
-            var e = JsonSerializer.Deserialize<Item>(r.GetString(0), Json)!;
-            var f = new FileInfo(e.Path);
-            result.Add(e with { Bytes = f.Exists ? f.Length : -1 });
+            Item e;
+            try
+            {
+                e = JsonSerializer.Deserialize<Item>(r.GetString(0), Json)
+                    ?? throw new InvalidDataException();
+                MediaPaths.Validate(e);
+            }
+            catch (Exception ex)
+                when (ex is JsonException or InvalidDataException or ArgumentException
+                    || ex.GetType() == typeof(Exception)
+                )
+            {
+                if (invalid == null)
+                    throw;
+                invalid();
+                continue;
+            }
+            result.Add(e);
+        }
+        r.Close();
+        // One directory traversal per large group instead of one filesystem lookup per item.
+        foreach (
+            var group in Enumerable
+                .Range(0, result.Count)
+                .GroupBy(
+                    i => Path.GetDirectoryName(result[i].Path)!,
+                    StringComparer.OrdinalIgnoreCase
+                )
+        )
+        {
+            var indexes = group.ToArray();
+            Dictionary<string, long>? sizes = null;
+            if (indexes.Length >= 32)
+            {
+                try
+                {
+                    sizes = new(StringComparer.OrdinalIgnoreCase);
+                    foreach (var file in new DirectoryInfo(group.Key).EnumerateFiles())
+                    {
+                        if (sizes.Count > indexes.Length * 4)
+                        {
+                            sizes = null;
+                            break;
+                        }
+                        sizes[file.FullName] = file.Length;
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    sizes = null;
+                }
+            }
+            foreach (var i in indexes)
+            {
+                var item = result[i];
+                long length;
+                if (sizes != null)
+                    length = sizes.GetValueOrDefault(item.Path, -1L);
+                else
+                {
+                    var f = new FileInfo(item.Path);
+                    length = f.Exists ? f.Length : -1;
+                }
+                result[i] = item with { Bytes = length };
+            }
         }
         return result;
     }
 
     public object State(Settings s)
     {
-        var items = List();
+        int corrupt = 0;
+        var items = List(() => corrupt++);
         var paths = items.Select(i => i.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         long other = 0;
         int count = 0;
-        string? warning = null;
+        string? warning = corrupt == 0 ? null : $"{corrupt} registro(s) inválido(s) ignorado(s).";
         try
         {
             if (Directory.Exists(s.Folder))
                 foreach (var p in Directory.EnumerateFiles(s.Folder))
-                    if (!paths.Contains(p))
+                    if (
+                        !paths.Contains(p)
+                        && !p.EndsWith(".partial", StringComparison.OrdinalIgnoreCase)
+                    )
                     {
                         other += new FileInfo(p).Length;
                         count++;
@@ -280,7 +469,7 @@ public class Library
             warning = ex.Message;
         }
         Run(
-            "INSERT OR REPLACE INTO usage VALUES($0,$1)",
+            "INSERT INTO usage VALUES($0,$1) ON CONFLICT(day) DO UPDATE SET size=excluded.size WHERE size!=excluded.size",
             DateTime.Now.ToString("yyyy-MM-dd"),
             items.Sum(e => Math.Max(e.Bytes, 0)) + other
         );

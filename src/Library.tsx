@@ -114,6 +114,14 @@ export function LibraryPage({
     [filter, setFilter] = useState(""),
     [sort, order] = useState("new"),
     [rename, setName] = useState("");
+  const [limit, setLimit] = useState(60);
+  useEffect(() => {
+    setLimit(60);
+  }, [q, sort, filter]);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (selected) dialog.current?.showModal();
+  }, [selected]);
   const live = db.items.filter((i) => i.bytes >= 0),
     videos = live.filter((i) => i.kind === "video"),
     shots = live.filter((i) => i.kind === "shot");
@@ -312,7 +320,11 @@ export function LibraryPage({
         ) : (
           <button
             className="push"
-            title="Layout"
+            title={
+              grid
+                ? t("Exibir lista", "Show list")
+                : t("Exibir grade", "Show grid")
+            }
             onClick={() => setGrid(!grid)}
           >
             {grid ? <List /> : <LayoutGrid />}
@@ -349,7 +361,7 @@ export function LibraryPage({
       )}
       {items.length ? (
         <div className={grid ? "grid" : "list"}>
-          {items.map((i) => (
+          {items.slice(0, limit).map((i) => (
             <button
               key={i.id}
               className="item"
@@ -389,6 +401,11 @@ export function LibraryPage({
           </button>
         </div>
       )}
+      {items.length > limit && (
+        <button className="more" onClick={() => setLimit((n) => n + 60)}>
+          {t("Mostrar mais", "Show more")} · {items.length - limit}
+        </button>
+      )}
       {e && (
         <div
           className="veil"
@@ -396,10 +413,31 @@ export function LibraryPage({
             if (ev.target === ev.currentTarget) select(undefined);
           }}
         >
-          <section className="panel modal">
+          <dialog
+            className="panel modal"
+            aria-label={nameOf(e)}
+            ref={dialog}
+            onCancel={() => select(undefined)}
+            onClick={(ev) => {
+              if (ev.target === ev.currentTarget) {
+                const r = ev.currentTarget.getBoundingClientRect();
+                if (
+                  ev.clientX < r.left ||
+                  ev.clientX > r.right ||
+                  ev.clientY < r.top ||
+                  ev.clientY > r.bottom
+                )
+                  select(undefined);
+              }
+            }}
+          >
             <div className="row">
               <b>{nameOf(e)}</b>
-              <button className="push" onClick={() => select(undefined)}>
+              <button
+                aria-label={t("Fechar", "Close")}
+                className="push"
+                onClick={() => select(undefined)}
+              >
                 <X />
               </button>
             </div>
@@ -471,9 +509,9 @@ export function LibraryPage({
               <Trash2 />
               {t("Excluir", "Delete")}
             </button>
-          </section>
+          </dialog>
         </div>
-      )}
+      )}{" "}
     </>
   );
 }

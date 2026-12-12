@@ -11,11 +11,11 @@ static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
-        using var mutex = new Mutex(true, @"Local\KaduDev.Sherex", out bool first);
+        using var mutex = new Mutex(true, @"Local\KaduDev.Sherex.Preview", out bool first);
         using var activate = new EventWaitHandle(
             false,
             EventResetMode.AutoReset,
-            @"Local\KaduDev.Sherex.Open"
+            @"Local\KaduDev.Sherex.Preview.Open"
         );
         if (!first)
         {

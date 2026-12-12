@@ -39,12 +39,33 @@ export function Options({ page, initial, t, commit, clock }: Props) {
       mic: [],
       sound: [],
     });
+  const [loaded, setLoaded] = useState(false),
+    [screens, setScreens] = useState(initial.screens),
+    [pending, setPending] = useState(false);
+  const missing = (["mic", "sound"] as const).filter(
+    (k) => s[k] && !devices[k].some((d) => d.id === s[k]),
+  );
   const settings = page === 7,
     video = page === 2,
     capture = page === 1,
     flow = page === 5;
   useEffect(() => {
-    if (video || settings) call<typeof devices>("audio").then(audio);
+    if (video || settings)
+      call<typeof devices>("audio")
+        .then((d) => {
+          audio(d);
+          setLoaded(true);
+        })
+        .catch((e) => {
+          setLoaded(true);
+          toast(e.message);
+        });
+    if (video || capture) {
+      const refresh = () => call<Init["screens"]>("screens").then(setScreens);
+      refresh();
+      window.addEventListener("focus", refresh);
+      return () => window.removeEventListener("focus", refresh);
+    }
   }, []);
   function update(k: keyof Settings, v: unknown) {
     set({ ...s, [k]: v });
@@ -107,7 +128,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
     ["region", ScanLine, t("Região", "Region")],
     ["active", AppWindow, t("Janela ativa", "Active window")],
     ...(!video ? [["scroll", Mouse, t("Rolagem", "Scrolling")] as const] : []),
-    ...initial.screens.map(
+    ...screens.map(
       (m, i) =>
         [
           String(i),
@@ -117,8 +138,14 @@ export function Options({ page, initial, t, commit, clock }: Props) {
     ),
   ] as const;
   async function run() {
-    await commit(s);
-    await call("capture", { mode, video });
+    if (pending) return;
+    setPending(true);
+    try {
+      await commit(s);
+      await call("capture", { mode, video });
+    } finally {
+      setPending(false);
+    }
   }
   if (video && clock)
     return (
@@ -165,6 +192,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
             {modes.map(([id, Icon, label]) => (
               <button
                 key={id}
+                aria-pressed={id === mode}
                 className={id === mode ? "chosen" : ""}
                 onClick={() => pick(id)}
               >
@@ -276,6 +304,14 @@ export function Options({ page, initial, t, commit, clock }: Props) {
                         : t("Áudio do sistema", "System audio"),
                       [
                         ["", t("Desligado", "Off")],
+                        ...(missing.includes(k)
+                          ? [
+                              [s[k], t("Indisponível", "Unavailable")] as [
+                                string,
+                                string,
+                              ],
+                            ]
+                          : []),
                         ...devices[k].map(
                           (d) => [d.id, d.name] as [string, string],
                         ),
@@ -288,6 +324,29 @@ export function Options({ page, initial, t, commit, clock }: Props) {
           </section>
         </>
       )}
+      {(video || settings) &&
+        s.video !== "gif" &&
+        (!loaded ? (
+          <p role="status">
+            {t("Consultando dispositivos…", "Loading devices…")}
+          </p>
+        ) : missing.length ? (
+          <p role="alert">
+            {t(
+              "Dispositivo desconectado. Selecione outro ou desligue o áudio.",
+              "Device disconnected. Select another device or disable audio.",
+            )}
+          </p>
+        ) : !devices.mic.length || !devices.sound.length ? (
+          <p>
+            {t(
+              "Sem dispositivo de áudio disponível para",
+              "No audio device available for",
+            )}{" "}
+            {(!devices.mic.length ? "MIC " : "") +
+              (!devices.sound.length ? "OUT" : "")}
+          </p>
+        ) : null)}
       <h3>{t("Destino", "Destination")}</h3>
       <section className="fields">
         {field("prefix", t("Prefixo do arquivo", "File prefix"))}
@@ -374,7 +433,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
           <h3>{t("Sobre", "About")}</h3>
           <section className="fields">
             <div>
-              <b>SHEREX 0.9.0 · THE SCREEN EATER.</b>
+              <b>SHEREX 0.9.1 RC1 · THE SCREEN EATER.</b>
               <p>
                 Developed by KaduDev Studios.
                 <br />
@@ -403,7 +462,15 @@ export function Options({ page, initial, t, commit, clock }: Props) {
           {t("Salvar ajustes", "Save settings")}
         </button>
         {(capture || video) && (
-          <button className="primary" onClick={run}>
+          <button
+            className="primary"
+            disabled={
+              pending ||
+              !modes.some((m) => m[0] === mode) ||
+              (video && s.video !== "gif" && missing.length > 0)
+            }
+            onClick={run}
+          >
             {video ? <CircleDot /> : <ScanLine />}
             {video
               ? t("Iniciar gravação", "Start recording")
