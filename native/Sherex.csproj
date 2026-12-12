@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <ApplicationIcon>Sherex.ico</ApplicationIcon>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <Company>KaduDev Studios</Company>
+    <Version>0.9.0</Version>
+    <Product>SHEREX</Product>
+    <Copyright>Copyright © 2026 KaduDev Studios</Copyright>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content
+      Include="../build/ffmpeg.exe"
+      Condition="Exists('../build/ffmpeg.exe')"
+      Link="ffmpeg.exe"
+      CopyToOutputDirectory="PreserveNewest"
+      CopyToPublishDirectory="Never"
+    />
+    <Content
+      Include="../dist/**/*"
+      Link="ui/%(RecursiveDir)%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+  </ItemGroup>
+</Project>

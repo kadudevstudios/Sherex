@@ -1,0 +1,32 @@
+{
+  "name": "sherex",
+  "version": "0.9.0",
+  "description": "SHEREX — THE SCREEN EATER. Screen capture and recording for Windows x64.",
+  "scripts": {
+    "test": "dotnet run --project tests",
+    "build": "node icon.mjs && tsc && vite build",
+    "start": "npm run build && dotnet run --project native",
+    "package": "pwsh -File build.ps1"
+  },
+  "keywords": [],
+  "author": "KaduDev Studios",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "@fontsource-variable/inter": "^5.3.2",
+    "lucide-react": "^1.91.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "png-to-ico": "^3.0.2",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

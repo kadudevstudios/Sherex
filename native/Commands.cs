@@ -1,0 +1,272 @@
+using System.Text.Json;
+using Microsoft.VisualBasic.FileIO;
+using NAudio.CoreAudioApi;
+
+namespace Sherex;
+
+public partial class Shell
+{
+    string? picked;
+
+    static string Data(Bitmap b) =>
+        "data:image/png;base64," + Convert.ToBase64String(Library.Png(b));
+
+    async Task<object?> Dispatch(string cmd, JsonElement p)
+    {
+        string Str(string k) => p.GetProperty(k).GetString()!;
+        switch (cmd)
+        {
+            case "review":
+                await Review();
+                break;
+            case "init":
+                return new
+                {
+                    settings = s,
+                    conflicts,
+                    screens = Screen.AllScreens.Select(x => new
+                    {
+                        w = x.Bounds.Width,
+                        h = x.Bounds.Height,
+                    }),
+                    clips = lib.Read<string[]>("clips") ?? [],
+                };
+            case "audio":
+                return await Task.Run(() =>
+                    new
+                    {
+                        mic = Recorder.Devices(DataFlow.Capture),
+                        sound = Recorder.Devices(DataFlow.Render),
+                    }
+                );
+            case "state":
+                return await Task.Run(() => lib.State(s));
+            case "config":
+            {
+                var next = p.GetProperty("settings").Deserialize<Settings>(Library.Json)!;
+                if (next.Folder != s.Folder && next.Folder != picked)
+                    throw new Exception("Selecione uma pasta.");
+                next.Validate();
+                if (next.Startup != s.Startup)
+                {
+                    using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey(
+                        @"Software\Microsoft\Windows\CurrentVersion\Run"
+                    );
+                    if (next.Startup)
+                        key.SetValue("Sherex", "\"" + Application.ExecutablePath + "\"");
+                    else
+                        key.DeleteValue("Sherex", false);
+                }
+                lib.Set("settings", next);
+                s = next;
+                MenuSetup();
+                conflicts = Desktop.Bind(Handle, s.Keys);
+                return conflicts;
+            }
+            case "browse":
+                using (var f = new FolderBrowserDialog { InitialDirectory = s.Folder })
+                    return f.ShowDialog(this) == DialogResult.OK ? picked = f.SelectedPath : null;
+            case "folder":
+                Directory.CreateDirectory(s.Folder);
+                Open(s.Folder);
+                break;
+            case "link":
+                if (s.Link.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+                    Open(s.Link);
+                break;
+            case "capture":
+                await CaptureArea(Str("mode"), p.GetProperty("video").GetBoolean());
+                break;
+            case "pause":
+                if (rec is { Ending: false })
+                    rec.Pause();
+                break;
+            case "stop":
+                rec?.Stop();
+                break;
+            case "cancel":
+                if (
+                    MessageBox.Show(
+                        this,
+                        "Descartar gravação? / Discard recording?",
+                        "SHEREX",
+                        MessageBoxButtons.YesNo
+                    ) == DialogResult.Yes
+                )
+                    rec?.Stop(true);
+                break;
+            case "clips":
+            {
+                var clips = lib.Read<List<string>>("clips") ?? [];
+                if (p.TryGetProperty("index", out var index))
+                    clips.RemoveAt(index.GetInt32());
+                else
+                {
+                    var text = Clipboard.GetText();
+                    if (text.Length is 0 or > 10000)
+                        throw new Exception("Texto • 1–10000");
+                    clips.Insert(0, text);
+                    if (clips.Count > 50)
+                        throw new Exception("Máximo de 50 textos / 50 items max");
+                }
+                lib.Set("clips", clips);
+                return clips;
+            }
+            case "text":
+                Clipboard.SetText(Str("text"));
+                break;
+            case "pick":
+                Hide();
+                try
+                {
+                    await Task.Delay(2500);
+                    using var b = Desktop.Snap(new Rectangle(Cursor.Position, new Size(1, 1)));
+                    return ColorTranslator.ToHtml(b.GetPixel(0, 0));
+                }
+                finally
+                {
+                    Restore();
+                }
+            case "import":
+                using (
+                    var dialog = new OpenFileDialog
+                    {
+                        Filter = "Images|*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif",
+                    }
+                )
+                {
+                    if (dialog.ShowDialog(this) != DialogResult.OK)
+                        return null;
+                    var path = dialog.FileName;
+                    return await Task.Run(() =>
+                    {
+                        using var b = Library.Load(path);
+                        return new
+                        {
+                            src = Data(b),
+                            name = Path.GetFileName(path),
+                            bytes = new FileInfo(path).Length,
+                        };
+                    });
+                }
+            case "save":
+            case "copyData":
+            {
+                var str = Str("data");
+                using var b = await Task.Run(() =>
+                    Library.Decode(Convert.FromBase64String(str[(str.IndexOf(',') + 1)..]))
+                );
+                if (cmd == "copyData")
+                {
+                    Copy(b);
+                    break;
+                }
+                var cfg = s with { Format = Str("format") };
+                if (p.TryGetProperty("name", out var name))
+                    cfg = cfg with { Prefix = name.GetString()! };
+                var item = await Task.Run(() => lib.Save(b, cfg, "image"));
+                Changed(item);
+                return item;
+            }
+            case "thumb":
+                return await Task.Run(() => lib.Get(Str("key")).Thumb);
+            default:
+            {
+                var e = lib.Get(Str("key"));
+                var path = e.Path;
+                if (
+                    Path.GetExtension(path)
+                    is not (".png" or ".jpg" or ".webp" or ".gif" or ".mp4" or ".webm")
+                )
+                    throw new Exception("Formato inválido");
+                switch (cmd)
+                {
+                    case "open":
+                        if (!File.Exists(path))
+                            throw new FileNotFoundException(path);
+                        Open(path);
+                        break;
+                    case "locate":
+                        Open(Path.GetDirectoryName(path)!);
+                        break;
+                    case "rename":
+                        lib.Rename(e, Str("name"));
+                        Changed();
+                        break;
+                    case "delete":
+                        if (
+                            MessageBox.Show(
+                                this,
+                                (
+                                    File.Exists(path)
+                                        ? "Enviar à lixeira? / Recycle?"
+                                        : "Remover registro? / Forget?"
+                                )
+                                    + "\n"
+                                    + path,
+                                "SHEREX",
+                                MessageBoxButtons.YesNo,
+                                MessageBoxIcon.Warning,
+                                MessageBoxDefaultButton.Button2
+                            ) == DialogResult.Yes
+                        )
+                        {
+                            if (File.Exists(path))
+                                FileSystem.DeleteFile(
+                                    path,
+                                    UIOption.OnlyErrorDialogs,
+                                    RecycleOption.SendToRecycleBin,
+                                    UICancelOption.ThrowException
+                                );
+                            lib.Forget(e);
+                            Changed();
+                        }
+                        break;
+                    case "export":
+                        using (
+                            var d = new SaveFileDialog
+                            {
+                                FileName = Path.GetFileName(path),
+                                Filter = "SHEREX|*" + Path.GetExtension(path),
+                            }
+                        )
+                        {
+                            if (d.ShowDialog(this) == DialogResult.OK)
+                            {
+                                var dest = d.FileName;
+                                if (
+                                    !Path.GetExtension(dest)
+                                        .Equals(
+                                            Path.GetExtension(path),
+                                            StringComparison.OrdinalIgnoreCase
+                                        )
+                                )
+                                    throw new Exception("Extensão inválida");
+                                await Task.Run(() => File.Copy(path, dest, false));
+                            }
+                        }
+                        break;
+                    case "image":
+                        return await Task.Run(() =>
+                        {
+                            using var b = Library.Load(path);
+                            return Data(b);
+                        });
+                    case "copy":
+                        if (e.Kind is "gif" or "video")
+                            Clipboard.SetFileDropList(new() { path });
+                        else
+                        {
+                            using var b = await Task.Run(() => Library.Load(path));
+                            Copy(b);
+                        }
+                        break;
+                    default:
+                        throw new Exception("Comando inválido");
+                }
+                break;
+            }
+        }
+        return null;
+    }
+}

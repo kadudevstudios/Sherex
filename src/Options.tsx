@@ -1,0 +1,416 @@
+import { useState, useEffect } from "react";
+import {
+  FolderOpen,
+  Save,
+  RotateCcw,
+  Monitor,
+  AppWindow,
+  ScanLine,
+  Mouse,
+  Square,
+  Pause,
+  Play,
+  Trash2,
+  CircleDot,
+  MonitorDot,
+} from "lucide-react";
+import {
+  call,
+  duration,
+  size,
+  toast,
+  type Clock,
+  type Settings,
+  type Init,
+  type T,
+} from "./api";
+type Device = { id: string; name: string };
+type Props = {
+  page: number;
+  initial: Init;
+  t: T;
+  commit: (s: Settings) => Promise<void>;
+  clock?: Clock;
+};
+export function Options({ page, initial, t, commit, clock }: Props) {
+  const [s, set] = useState(initial.settings),
+    [mode, pick] = useState("all"),
+    [devices, audio] = useState<{ mic: Device[]; sound: Device[] }>({
+      mic: [],
+      sound: [],
+    });
+  const settings = page === 7,
+    video = page === 2,
+    capture = page === 1,
+    flow = page === 5;
+  useEffect(() => {
+    if (video || settings) call<typeof devices>("audio").then(audio);
+  }, []);
+  function update(k: keyof Settings, v: unknown) {
+    set({ ...s, [k]: v });
+  }
+  function field(
+    k: keyof Settings,
+    label: string,
+    options?: (string | number | [string | number, string])[],
+  ) {
+    const value = s[k];
+    return (
+      <label>
+        <span>{label}</span>
+        {typeof value === "boolean" ? (
+          <input
+            type="checkbox"
+            checked={value}
+            onChange={(e) => update(k, e.target.checked)}
+          />
+        ) : options ? (
+          <select
+            value={String(value)}
+            onChange={(e) =>
+              update(
+                k,
+                typeof value === "number"
+                  ? Number(e.target.value)
+                  : e.target.value,
+              )
+            }
+          >
+            {options.map((op) => {
+              const [v, l] = Array.isArray(op) ? op : [op, op];
+              return (
+                <option key={v} value={v}>
+                  {l}
+                </option>
+              );
+            })}
+          </select>
+        ) : (
+          <input
+            type={typeof value === "number" ? "number" : "text"}
+            value={String(value)}
+            onChange={(e) =>
+              update(
+                k,
+                typeof value === "number"
+                  ? Number(e.target.value)
+                  : e.target.value,
+              )
+            }
+          />
+        )}
+      </label>
+    );
+  }
+  const modes = [
+    ["all", Monitor, t("Tela inteira", "All screens")],
+    ["region", ScanLine, t("Região", "Region")],
+    ["active", AppWindow, t("Janela ativa", "Active window")],
+    ...(!video ? [["scroll", Mouse, t("Rolagem", "Scrolling")] as const] : []),
+    ...initial.screens.map(
+      (m, i) =>
+        [
+          String(i),
+          MonitorDot,
+          "Monitor " + (i + 1) + " · " + m.w + "×" + m.h,
+        ] as const,
+    ),
+  ] as const;
+  async function run() {
+    await commit(s);
+    await call("capture", { mode, video });
+  }
+  if (video && clock)
+    return (
+      <section className="panel center">
+        <CircleDot color="#ff6b00" size={44} />
+        <h1>{duration(clock.seconds)}</h1>
+        <p>
+          {clock.ending
+            ? t("Finalizando…", "Finishing…")
+            : clock.paused
+              ? t("Em pausa", "Paused")
+              : "REC"}{" "}
+          · {s.video.toUpperCase()} · {s.fps} FPS{" "}
+          {s.video !== "gif"
+            ? " · ≈ " + size(clock.seconds * s.rate * 125)
+            : ""}
+        </p>
+        <div className="row">
+          <button disabled={clock.ending} onClick={() => call("pause")}>
+            {clock.paused ? <Play /> : <Pause />}
+            {clock.paused ? t("Retomar", "Resume") : t("Pausar", "Pause")}
+          </button>
+          <button
+            disabled={clock.ending}
+            className="primary"
+            onClick={() => call("stop")}
+          >
+            <Square />
+            {t("Parar e salvar", "Stop and save")}
+          </button>
+          <button disabled={clock.ending} onClick={() => call("cancel")}>
+            <Trash2 />
+            {t("Descartar", "Discard")}
+          </button>
+        </div>
+      </section>
+    );
+  return (
+    <div className="options">
+      {(capture || video) && (
+        <>
+          <h3>{t("Área da tela", "Screen area")}</h3>
+          <div className="modes">
+            {modes.map(([id, Icon, label]) => (
+              <button
+                key={id}
+                className={id === mode ? "chosen" : ""}
+                onClick={() => pick(id)}
+              >
+                <Icon />
+                {label}
+              </button>
+            ))}
+          </div>
+          <p>
+            {mode === "region"
+              ? t(
+                  "Arraste e pressione Enter para confirmar, Z para ampliar ou Esc para cancelar.",
+                  "Drag and press Enter to confirm, Z to zoom or Esc to cancel.",
+                )
+              : mode === "active"
+                ? t(
+                    "Usa os limites visíveis da janela em foco após o atraso. Não acompanha o movimento.",
+                    "Uses visible foreground bounds after the delay. Does not track movement.",
+                  )
+                : mode === "scroll"
+                  ? t(
+                      "Selecione só a área rolável. Mova o mouse para interromper. Até 12 passos.",
+                      "Select scrolling content only. Move the mouse to stop. Up to 12 steps.",
+                    )
+                  : video
+                    ? t(
+                        "Clique no cronômetro para abrir os controles. Use o atalho ou a bandeja para parar.",
+                        "Click the timer for controls. Use the shortcut or tray menu to stop.",
+                      )
+                    : t(
+                        "O painel se oculta durante a captura.",
+                        "This panel hides during capture.",
+                      )}
+          </p>
+        </>
+      )}
+      {settings && (
+        <>
+          <h3>{t("Geral", "General")}</h3>
+          <section className="fields">
+            {field("lang", t("Idioma", "Language"), [
+              ["pt", "Português (Brasil)"],
+              ["en", "English"],
+            ])}
+            {field("theme", t("Tema", "Theme"), [
+              ["dark", t("Escuro", "Dark")],
+              ["light", t("Claro", "Light")],
+            ])}
+            {field("startup", t("Iniciar com Windows", "Launch at login"))}
+            {field("tray", t("Fechar para a bandeja", "Close to tray"))}
+            {field(
+              "minimize",
+              t("Minimizar para a bandeja", "Minimize to tray"),
+            )}
+            {field(
+              "fun",
+              t("Personalidade SHEREX", "Enable Sherex Personality"),
+            )}
+          </section>
+        </>
+      )}
+      {!video && (
+        <>
+          <h3>
+            {flow
+              ? t("Após capturar", "After capture")
+              : t("Imagens", "Images")}
+          </h3>
+          <section className="fields">
+            {field("format", t("Formato", "Format"), ["png", "jpg", "webp"])}
+            {field(
+              "quality",
+              t("Qualidade JPEG / WebP · 1–100", "JPEG / WebP quality · 1–100"),
+            )}
+            {field("after", t("Fluxo", "Workflow"), [
+              ["save", t("Salvar", "Save")],
+              ["copy", t("Salvar e copiar", "Save and copy")],
+              ["edit", t("Salvar e editar", "Save and edit")],
+              ["folder", t("Salvar e abrir pasta", "Save and open folder")],
+            ])}
+          </section>
+        </>
+      )}
+      {(video || settings) && (
+        <>
+          <h3>{t("Gravação", "Recording")}</h3>
+          <section className="fields">
+            {field("video", t("Formato e codec", "Format and codec"), [
+              ["mp4", "MP4 · H.264"],
+              ["webm", "WebM · VP9"],
+              ["gif", "GIF"],
+            ])}
+            {field("fps", "FPS", [15, 24, 30, 60])}
+            {field("width", t("Largura", "Width"), [
+              [0, t("Original", "Source")],
+              1280,
+              1920,
+              2560,
+            ])}
+            {s.video !== "gif" && (
+              <>
+                {field("rate", t("Qualidade · kbps", "Quality · kbps"))}
+                {(["mic", "sound"] as const).map((k) => (
+                  <div key={k}>
+                    {field(
+                      k,
+                      k === "mic"
+                        ? t("Microfone", "Microphone")
+                        : t("Áudio do sistema", "System audio"),
+                      [
+                        ["", t("Desligado", "Off")],
+                        ...devices[k].map(
+                          (d) => [d.id, d.name] as [string, string],
+                        ),
+                      ],
+                    )}
+                  </div>
+                ))}
+              </>
+            )}
+          </section>
+        </>
+      )}
+      <h3>{t("Destino", "Destination")}</h3>
+      <section className="fields">
+        {field("prefix", t("Prefixo do arquivo", "File prefix"))}
+        {!flow && (
+          <div>
+            <div className="row">
+              {field("delay", t("Atraso (s)", "Delay (s)"))}
+              {[0, 3, 5, 10].map((n) => (
+                <button key={n} onClick={() => update("delay", n)}>
+                  {n}s
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        <button
+          className="path"
+          onClick={async () => {
+            const folder = await call<string>("browse");
+            if (folder) update("folder", folder);
+          }}
+        >
+          <FolderOpen />
+          {s.folder}
+        </button>
+        <small>
+          {s.prefix}_YYYYMMDD_HHMMSS_mmm_id.{video ? s.video : s.format}
+        </small>
+      </section>
+      {settings && (
+        <>
+          <h3>{t("Armazenamento", "Storage")}</h3>
+          <section className="fields">
+            {field(
+              "limit",
+              t("Alerta personalizado (GB)", "Custom alert (GB)"),
+            )}
+            {field(
+              "days",
+              t(
+                "Sugerir limpeza após dias (0 desativa)",
+                "Review after days (0 disables)",
+              ),
+            )}
+          </section>
+          <h3>{t("Atalhos globais", "Global shortcuts")}</h3>
+          <section className="fields">
+            {[
+              t("Região", "Region"),
+              t("Tela inteira", "All screens"),
+              t("Janela ativa", "Active window"),
+              t("Gravar / Parar", "Record / Stop"),
+              t("Painel de captura", "Capture panel"),
+            ].map((label, i) => (
+              <label key={i}>
+                <span>{label}</span>
+                <input
+                  value={s.keys[i]}
+                  onChange={(e) =>
+                    update(
+                      "keys",
+                      s.keys.map((v, j) => (j === i ? e.target.value : v)),
+                    )
+                  }
+                />
+              </label>
+            ))}
+            <button
+              onClick={() =>
+                update("keys", [
+                  "PrintScreen",
+                  "Control+PrintScreen",
+                  "Alt+PrintScreen",
+                  "Control+Shift+R",
+                  "Control+Shift+S",
+                ])
+              }
+            >
+              <RotateCcw />
+              {t("Restaurar padrões", "Restore defaults")}
+            </button>
+          </section>
+          <p>{t("Exemplo", "Example")} · Ctrl+Shift+F9</p>
+          <h3>{t("Sobre", "About")}</h3>
+          <section className="fields">
+            <div>
+              <b>SHEREX 0.9.0 · THE SCREEN EATER.</b>
+              <p>
+                Developed by KaduDev Studios.
+                <br />
+                Copyright © 2026 KaduDev Studios.
+              </p>
+              <small>
+                {t("Software proprietário", "Proprietary software")} · FFmpeg
+                (GPL) · Lucide · Inter
+              </small>
+            </div>
+            {field("link", t("Site oficial (HTTPS)", "Official site (HTTPS)"))}
+            {initial.settings.link && (
+              <button onClick={() => call("link")}>KaduDev Studios ↗</button>
+            )}
+          </section>
+        </>
+      )}
+      <div className="row sticky">
+        <button
+          onClick={async () => {
+            await commit(s);
+            toast(t("Preferências salvas", "Preferences saved"));
+          }}
+        >
+          <Save />
+          {t("Salvar ajustes", "Save settings")}
+        </button>
+        {(capture || video) && (
+          <button className="primary" onClick={run}>
+            {video ? <CircleDot /> : <ScanLine />}
+            {video
+              ? t("Iniciar gravação", "Start recording")
+              : t("Capturar", "Capture")}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
