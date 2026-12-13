@@ -1,4 +1,4 @@
-# Segurança e privacidade · 0.9.1-rc.2
+# Segurança e privacidade · 1.0.0-rc.1
 
 ## Escopo da revisão
 

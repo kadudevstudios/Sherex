@@ -1,6 +1,6 @@
 # Smoke test only on a machine with no existing Preview installation.
 $ErrorActionPreference='Stop'
-$bundle=Join-Path $PSScriptRoot '..\release\0.9.1-rc.2'
+$bundle=Join-Path $PSScriptRoot '..\release\1.0.0-rc.1'
 $installer=(Resolve-Path "$bundle\Sherex-Setup.exe").Path
 $root=(Resolve-Path "$bundle\win-x64").Path
 $destination="$env:LOCALAPPDATA\Programs\SHEREX Preview"
@@ -11,7 +11,7 @@ function Confirm-QAResult([bool]$ok,[string]$label){if(!$ok){throw $label};"PASS
 $p=Start-Process -FilePath $installer -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
 Confirm-QAResult ($p.ExitCode -eq 0) 'install exit zero'
 $metadata=Get-ItemProperty -LiteralPath $key
-Confirm-QAResult (($metadata.Publisher -eq 'KaduDev Studios') -and ($metadata.DisplayVersion -eq '0.9.1-rc.2')) 'publisher and version'
+Confirm-QAResult (($metadata.Publisher -eq 'KaduDev Studios') -and ($metadata.DisplayVersion -eq '1.0.0-rc.1')) 'publisher and version'
 Confirm-QAResult (Test-Path $link) 'Start menu'
 $files=Get-ChildItem -LiteralPath $root -File -Recurse
 foreach($file in $files){

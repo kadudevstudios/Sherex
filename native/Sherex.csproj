@@ -3,7 +3,7 @@
     <ApplicationIcon>Sherex.ico</ApplicationIcon>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <Company>KaduDev Studios</Company>
-    <Version>0.9.1-rc.2</Version>
+    <Version>1.0.0-rc.1</Version>
     <Product>SHEREX</Product>
     <Copyright>Copyright © 2026 KaduDev Studios</Copyright>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>

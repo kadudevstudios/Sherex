@@ -331,7 +331,7 @@ function App() {
           </React.Fragment>
         ))}
         <div className="studio">
-          KaduDev Studios <small>v0.9.1 RC2</small>
+          KaduDev Studios <small>v1.0.0 RC1</small>
         </div>
       </aside>
       <div className="workspace">

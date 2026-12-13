@@ -20,7 +20,7 @@ if(!$SkipTests){npm test; if($LASTEXITCODE){throw 'Tests'}}
 $publishLock=Join-Path $PSScriptRoot 'native/packages.publish.lock.json'
 dotnet restore native --locked-mode -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true "-p:NuGetLockFilePath=$publishLock"
 if($LASTEXITCODE){throw 'NuGet publish lock'}
-$out=Join-Path $PSScriptRoot 'release\0.9.1-rc.2\win-x64'
+$out=Join-Path $PSScriptRoot 'release\1.0.0-rc.1\win-x64'
 if(Test-Path $out){Move-Item -LiteralPath $out -Destination (Join-Path $PSScriptRoot ('build\previous-'+[guid]::NewGuid()))}
 dotnet publish native --no-restore "-p:NuGetLockFilePath=$publishLock" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o $out
 if($LASTEXITCODE){throw 'Publish'}
