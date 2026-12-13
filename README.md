@@ -4,7 +4,9 @@ A modern Windows screenshot and screen recording application developed by KaduDe
 
 Built for speed, productivity and a little bit of chaos.
 
-**0.9.1-rc.2 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
+**1.0.0-rc.1 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
+
+[Site oficial](https://sherexapp.netlify.app/) · [Notas no GitHub](https://github.com/kadudevstudios/Sherex/releases/tag/v1.0.0-rc.1)
 
 O SHEREX é um produto oficial da **KaduDev Studios** para capturar, editar, gravar e organizar a tela no Windows. O repositório publica o código-fonte. A [release histórica 0.9.0](https://github.com/kadudevstudios/Sherex/releases/tag/v0.9.0) é uma referência anterior. A branch `main` contém a prévia mais recente.
 
@@ -24,11 +26,11 @@ O host em C# usa .NET 10, WinForms e WebView2. React, TypeScript e Vite produzem
 
 O ambiente validado é Windows 11 x64 com Microsoft Edge WebView2 Runtime e uma tela. Windows 10 x64 continua na matriz de validação. Para desenvolvimento, use Node 24, npm, SDK .NET 10, PowerShell 7 e FFmpeg full com FFprobe.
 
-A Preview usa uma biblioteca independente. A versão 0.9.0 existente permanece separada. Consulte [notas da versão](RELEASE_NOTES.md), [segurança](SECURITY.md) e [licenças](LICENSES.md).
+Esta versão compartilha instalação e biblioteca com as candidatas 0.9.1. Feche a Preview pela bandeja e faça backup dos dados antes de atualizar. A versão 0.9.0 existente permanece separada. Consulte [notas da versão](RELEASE_NOTES.md), [segurança](SECURITY.md) e [licenças](LICENSES.md).
 
 ## Instalar e abrir
 
-A distribuição pública de binários está pendente de revisão. Após compilar localmente, use `release/0.9.1-rc.2/Sherex-Setup.exe` para instalar no perfil do Windows e abrir pelo menu Iniciar. Para rodar a versão portátil, mantenha toda a pasta `release/0.9.1-rc.2/win-x64` junta e abra `Sherex.exe`. O .NET e o FFmpeg vêm no pacote. É preciso ter o Microsoft Edge WebView2 Runtime. O instalador não o baixa. Os binários não têm assinatura Authenticode.
+Esta release disponibiliza o código-fonte. O instalador da versão anterior 0.9.1-rc.2 não corresponde a esta candidata. Após compilar localmente, use `release/1.0.0-rc.1/Sherex-Setup.exe` para instalar no perfil do Windows e abrir pelo menu Iniciar. Para rodar a versão portátil, mantenha toda a pasta `release/1.0.0-rc.1/win-x64` junta e abra `Sherex.exe`. O .NET e o FFmpeg vêm no pacote. É preciso ter o Microsoft Edge WebView2 Runtime. O instalador não o baixa. Os binários não têm assinatura Authenticode.
 
 A janela fecha para a bandeja por padrão. Clique duas vezes no ícone para restaurar, ou escolha **Sair** no menu antes de desinstalar. Use Aplicativos instalados do Windows para remover o programa. O desinstalador preserva a biblioteca e os arquivos pessoais.
 

@@ -1,4 +1,20 @@
-# SHEREX 0.9.1-rc.2 · validação de pré-lançamento
+# SHEREX 1.0.0-rc.1 · validação de pré-lançamento
+
+## Ensaio de 13 de dezembro de 2026
+
+Windows 11 x64, sessão interativa com WebView2. A versão é candidata. A avaliação abaixo cobre o aplicativo Windows. As métricas da seção histórica pertencem às versões anteriores.
+
+- A rotina de empacotamento executou a suíte com **93 PASS e 1 SKIP**. O teste condicional do clipboard encontrou dados preexistentes. As cinco verificações novas cobrem pausa, retomada e cancelamento antes da inicialização, relógio após falha do codificador e o botão do site oficial.
+- O ensaio separado do clipboard produziu **4 PASS** para imagem, colagem em WinForms e WPF em outro processo e restauração dos formatos e bytes originais.
+- A revisão de nove telas em duas configurações de tema, idioma e tamanho não encontrou overflow horizontal nem botões sem nome na heurística usada. O cancelamento da captura com atraso não criou arquivo.
+- Com a ausência simulada de ffmpeg.exe em uma cópia isolada, as mensagens em inglês e português foram verificadas, sem novos registros. Ao encerrar abruptamente o host de QA durante a gravação, o teste encontrou zero arquivos finais e zero registros. O próprio teste removeu o arquivo temporário restante. A limpeza automática após uma falha real ainda exige validação.
+- npm audit e a verificação NuGet do projeto nativo com dependências transitivas não apontaram vulnerabilidades conhecidas nas fontes consultadas. As verificações não cobrem todos os componentes do FFmpeg.
+- A verificação local com qa/Payload.ps1 confirmou as versões do instalador e do executável e os hashes SHA-256 dos 42 arquivos extraídos. Instalador de 115.403.092 bytes, sem assinatura, com SHA-256 4D6478FD550DDF9FC08A13D45612056A5C1EA64E9ED96BBD7267B5E7B0846944. Esse hash identifica somente o pacote local desta execução.
+- A RC2 anterior já estava instalada. Para preservar essa instalação, a atualização e a desinstalação desta nova candidata ficaram pendentes.
+
+O aceite da estável continua condicionado à matriz de compatibilidade, sessões de várias horas com áudio e vídeo, testes de atualização, acessibilidade e revisão de distribuição. Consulte os critérios ao final desta página.
+
+## Registro histórico da 0.9.1-rc.2
 
 ## Resultados da RC2 em Windows 11 x64
 

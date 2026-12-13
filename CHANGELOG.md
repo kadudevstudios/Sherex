@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.0.0-rc.1 · 13 de dezembro de 2026
+
+- Pausar durante a inicialização do gravador agora mantém o relógio parado até a retomada. Cancelar antes de iniciar evita abrir o codificador.
+- O gravador sinaliza a ausência de ffmpeg.exe em português e inglês. A barra diferencia a espera da pausa.
+- O botão do site oficial abre https://sherexapp.netlify.app/ por ação do usuário. A URL pessoal configurada continua separada.
+- Cinco novas verificações automatizadas. Esta é a primeira candidata da série 1.0.0. As candidatas 0.9.1 pertencem à série anterior.
+
 ## 0.9.1-rc.2 · 12 de dezembro de 2026
 
 - Revalidação de presença, caminho, tamanho e datas após confirmação de exclusão. Exportação por arquivo temporário exclusivo.

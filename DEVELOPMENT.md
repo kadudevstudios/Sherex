@@ -19,7 +19,7 @@ Execute a preparação do README. Use `npm run build` para regenerar o ícone, v
 
 Use `npm test` depois de compilar a UI. A suíte abre janelas reais. Deixe o desktop visível, sem outras janelas sobre a área de teste. Captura a área de trabalho em memória e grava trechos da janela laranja no diretório temporário indicado no log. Não grava áudio. O teste do clipboard é pulado se houver dados. O teste de interface cria outro perfil, verifica o WebView2 e salva build/overview.png. A suíte retorna erro em falhas de asserção.
 
-Use `./build.ps1` para gerar release/0.9.1-rc.2/win-x64 e release/0.9.1-rc.2/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
+Use `./build.ps1` para gerar release/1.0.0-rc.1/win-x64 e release/1.0.0-rc.1/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
 
 ## Checklist manual complementar
 
@@ -47,3 +47,7 @@ Use PowerShell 7. Verifique a origem do FFmpeg e do NSIS. A restauração normal
 - `./qa/Install.ps1` faz instalação real para o usuário atual, compara hashes, testa a interface e a segunda instância e desinstala a Preview. Execute sem instalação Preview preexistente. Ele preserva o perfil de dados.
 
 Os relatórios locais em qa/results podem incluir nomes de pasta do Windows. Não publique os logs brutos.
+
+## Conferir o pacote sem instalar
+
+Depois de compilar, execute `./qa/Payload.ps1` no PowerShell 7 com o 7-Zip instalado. Para indicar outro caminho, use o parâmetro `-SevenZip`. A verificação confere a versão do instalador e do aplicativo, extrai o pacote NSIS em uma pasta temporária e compara os hashes SHA-256 dos arquivos da pasta win-x64. A comparação não substitui o teste de instalação, atualização e remoção em um perfil descartável.

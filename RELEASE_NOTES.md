@@ -1,6 +1,6 @@
-# SHEREX Preview 0.9.1-rc.2
+# SHEREX Preview 1.0.0-rc.1
 
-12 de dezembro de 2026 · KaduDev Studios · Windows x64
+13 de dezembro de 2026 · KaduDev Studios · Windows x64
 
 Pré-lançamento para validação local. A versão 1.0.0 continua em avaliação. O executável e o instalador não têm assinatura digital.
 
@@ -8,12 +8,21 @@ Pré-lançamento para validação local. A versão 1.0.0 continua em avaliação
 
 A Preview usa outro diretório de instalação, outro perfil de dados, outra entrada do menu Iniciar e outra chave de inicialização. As capturas originais permanecem na biblioteca anterior. Não há importação automática nesta prévia. Se as duas edições permanecerem abertas, os atalhos registrados pela primeira poderão aparecer como indisponíveis na segunda. Saia pela bandeja da edição que não pretende usar.
 
-## Novidades da RC2
+## 1.0.0-rc.1 · 13 de dezembro de 2026
+
+- Pausar durante a inicialização do gravador agora mantém o relógio parado até a retomada. Cancelar antes de iniciar evita abrir o codificador.
+- O gravador sinaliza a ausência de ffmpeg.exe em português e inglês. A barra diferencia a espera da pausa.
+- O botão do site oficial abre https://sherexapp.netlify.app/ por ação do usuário. A URL pessoal configurada continua separada.
+- Cinco novas verificações automatizadas. Esta é a primeira candidata da série 1.0.0. As candidatas 0.9.1 pertencem à série anterior.
+
+A série 0.9.1 Preview usa a mesma pasta de instalação e perfil. Para atualizar, preserve uma cópia da biblioteca, das capturas e das configurações. Saia pela bandeja antes de executar o instalador local.
+
+## Histórico da 0.9.1-rc.2
 
 - O SHEREX interrompe a remoção se detectar que o arquivo mudou após a seleção.
 - Exportações incompletas não assumem o nome de destino. Arquivos existentes são preservados.
 - A janela principal abre com aviso se os textos guardados estiverem corrompidos. O conteúdo original é mantido.
-- A suíte agora cobre 88 verificações, com teste adicional de colagem entre processos.
+- Na 0.9.1-rc.2, a suíte passou a cobrir 88 verificações, com teste adicional de colagem entre processos.
 
 ## Mudanças acumuladas
 
@@ -26,4 +35,4 @@ A Preview usa outro diretório de instalação, outro perfil de dados, outra ent
 
 ## Antes de instalar
 
-Use a pasta release/0.9.1-rc.2. Compare os arquivos com SHA256SUMS.txt. Mantenha os arquivos ao lado do executável na versão portátil. Consulte [validação](VALIDATION.md), [segurança](SECURITY.md) e [licenças](LICENSES.md) para limitações e critérios de liberação.
+Use a pasta release/1.0.0-rc.1. Compare os arquivos com SHA256SUMS.txt. Mantenha os arquivos ao lado do executável na versão portátil. Consulte [validação](VALIDATION.md), [segurança](SECURITY.md) e [licenças](LICENSES.md) para limitações e critérios de liberação.
