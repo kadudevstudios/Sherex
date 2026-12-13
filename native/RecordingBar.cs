@@ -61,8 +61,8 @@ sealed class RecordingBar : Form
     public void Display(Recorder job)
     {
         elapsed.Text =
-            (job.Clock.IsRunning ? "● " : "Ⅱ ") + job.Clock.Elapsed.ToString(@"hh\:mm\:ss");
-        toggle.Text = job.Clock.IsRunning ? "Ⅱ" : "▶";
+            (job.Paused ? "Ⅱ " : job.Clock.IsRunning ? "● " : "… ") + job.Clock.Elapsed.ToString(@"hh\:mm\:ss");
+        toggle.Text = job.Paused ? "▶" : "Ⅱ";
         toggle.Enabled = finish.Enabled = !job.Ending;
     }
 }

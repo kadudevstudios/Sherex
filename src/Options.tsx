@@ -444,9 +444,12 @@ export function Options({ page, initial, t, commit, clock }: Props) {
                 (GPL) · Lucide · Inter
               </small>
             </div>
-            {field("link", t("Site oficial (HTTPS)", "Official site (HTTPS)"))}
+            <button onClick={() => call("website")}>
+              {t("Site oficial do SHEREX", "Official SHEREX website")} ↗
+            </button>
+            {field("link", t("Link pessoal (HTTPS)", "Personal link (HTTPS)"))}
             {initial.settings.link && (
-              <button onClick={() => call("link")}>KaduDev Studios ↗</button>
+              <button onClick={() => call("link")}>{t("Abrir link pessoal", "Open personal link")} ↗</button>
             )}
           </section>
         </>

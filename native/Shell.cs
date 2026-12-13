@@ -154,8 +154,9 @@ public partial class Shell : Form
                     "SHEREX  •  "
                     + (
                         rec.Ending ? "…"
+                        : rec.Paused ? "II"
                         : rec.Clock.IsRunning ? "REC"
-                        : "II"
+                        : "…"
                     )
                     + "  "
                     + rec.Clock.Elapsed.ToString(@"hh\:mm\:ss");
@@ -164,7 +165,7 @@ public partial class Shell : Form
                     {
                         eventName = "clock",
                         seconds = rec.Clock.Elapsed.TotalSeconds,
-                        paused = !rec.Clock.IsRunning,
+                        paused = rec.Paused,
                         ending = rec.Ending,
                     }
                 );

@@ -104,6 +104,9 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
     volatile bool stop,
         cancel;
     public bool Ending => stop;
+    bool started;
+    volatile bool paused;
+    public bool Paused => paused;
     readonly object state = new();
 
     public void Stop(bool discard = false)
@@ -124,7 +127,10 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
         {
             if (stop)
                 return;
-            if (Clock.IsRunning)
+            paused = !paused;
+            if (!started)
+                return;
+            if (paused)
                 Clock.Stop();
             else
                 Clock.Start();
@@ -212,6 +218,12 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
 
     public async Task<Item?> Run()
     {
+        if (stop)
+            return null;
+        if (!File.Exists(Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe")))
+            throw new FileNotFoundException(s.Lang == "en"
+                ? "Recording requires ffmpeg.exe next to Sherex.exe. Check your installation."
+                : "A gravação requer ffmpeg.exe ao lado de Sherex.exe. Confira a instalação.");
         MediaPaths.Size(rect.Width, rect.Height);
         if (rect.Width < 2 || rect.Height < 2 || (long)rect.Width * rect.Height > 50_000_000)
             throw new ArgumentException("Área de gravação inválida.");
@@ -276,7 +288,8 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
             var errors = Errors(proc);
             lock (state)
             {
-                if (!stop)
+                started = true;
+                if (!stop && !paused)
                     Clock.Start();
             }
             try
@@ -330,7 +343,7 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
             }
             finally
             {
-                Clock.Stop();
+                Stop();
                 try
                 {
                     proc.StandardInput.Close();

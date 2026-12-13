@@ -150,6 +150,14 @@ static class Hardening
         Assert(migrated.Clips().Single() == "QA", "manual clipboard persistence");
         var count = lib.List().Count;
         var files = Directory.GetFiles(s.Folder).Length;
+        var early = new Recorder(r, s, lib);
+        early.Pause();
+        Assert(early.Paused && !early.Clock.IsRunning, "pause before encoder startup");
+        early.Pause();
+        Assert(!early.Paused && early.Clock.Elapsed == TimeSpan.Zero, "resume waits for encoder");
+        early.Stop(true);
+        Assert(early.Run().GetAwaiter().GetResult() == null && lib.List().Count == count,
+            "cancel before encoder startup");
         var bad = new Recorder(r, s with { Mic = "invalid-device-id" }, lib);
         Reject(() => bad.Run().GetAwaiter().GetResult(), "unavailable mic");
         var missing = new Recorder(r, s with { Sound = "invalid-output-id" }, lib);
@@ -169,6 +177,8 @@ static class Hardening
         if (!SpinWait.SpinUntil(() => job.IsCompleted, 8000))
             throw new TimeoutException();
         Assert(job.IsFaulted, "unexpected encoder termination");
+        rec.Pause();
+        Assert(rec.Ending && !rec.Clock.IsRunning, "failed encoder cannot restart clock");
         _ = job.Exception;
         Assert(
             lib.List().Count == count && Directory.GetFiles(s.Folder).Length == files,

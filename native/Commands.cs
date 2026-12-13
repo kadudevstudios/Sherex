@@ -88,6 +88,9 @@ public partial class Shell
                 Directory.CreateDirectory(s.Folder);
                 Open(s.Folder);
                 break;
+            case "website":
+                Open("https://sherexapp.netlify.app/");
+                break;
             case "link":
                 if (s.Link.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                     Open(s.Link);
