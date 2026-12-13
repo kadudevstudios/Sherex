@@ -16,6 +16,17 @@ public partial class Shell
         string Str(string k) => p.GetProperty(k).GetString()!;
         switch (cmd)
         {
+            case "updates":
+                return await CheckUpdates(p.GetProperty("automatic").GetBoolean());
+            case "release":
+                if (available != null) Open(available.Page);
+                break;
+            case "installUpdate":
+                await InstallUpdate(Str("tag"));
+                break;
+            case "cancelUpdate":
+                download?.Cancel();
+                break;
             case "review":
                 await Review();
                 break;
@@ -34,6 +45,8 @@ public partial class Shell
                 return new
                 {
                     settings = s,
+                    version = Updates.Current,
+                    automaticChecks = Root == DefaultRoot,
                     conflicts,
                     screens = Screen.AllScreens.Select(x => new
                     {

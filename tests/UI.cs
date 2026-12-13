@@ -122,6 +122,7 @@ static class UI
                 await web.ExecuteScriptAsync("document.querySelector('.sticky button').click()");
                 await Eval("document.querySelector('h2').textContent==='Settings'", "settings UI");
                 await Eval("document.body.innerText.includes('Official SHEREX website')", "official site action");
+                await Eval("document.querySelector('.updates').innerText.includes('Check now')", "update settings control");
                 if (new Library(root).Read<Settings>("settings").Lang != "en")
                     throw new Exception("settings persistence");
                 Console.WriteLine("PASS settings persistence");

@@ -32,8 +32,11 @@ export type Settings = {
   tray: boolean;
   minimize: boolean;
   startup: boolean;
+  autoUpdates: boolean;
 };
 export type Init = {
+  version: string;
+  automaticChecks: boolean;
   settings: Settings;
   conflicts: string[];
   screens: { w: number; h: number }[];
@@ -66,6 +69,7 @@ export const duration = (n: number) =>
     .map((x) => String(x).padStart(2, "0"))
     .join(":");
 type Message = Clock & {
+  percent: number;
   id: number;
   result: unknown;
   error?: string;

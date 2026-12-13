@@ -14,6 +14,7 @@ public record Settings
     public bool Tray { get; init; } = true;
     public bool Minimize { get; init; }
     public bool Startup { get; init; }
+    public bool AutoUpdates { get; init; } = true;
     public string Folder { get; init; } =
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

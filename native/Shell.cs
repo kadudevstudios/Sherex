@@ -33,6 +33,7 @@ public partial class Shell : Form
     public Shell(string? directory = null)
     {
         Root = directory ?? DefaultRoot;
+        if (directory == null) CleanUpdates();
         lib = new Library(Root);
         try
         {
@@ -141,6 +142,8 @@ public partial class Shell : Form
         };
         FormClosed += (_, _) =>
         {
+            lifetime.Cancel();
+            lifetime.Dispose();
             tray.Dispose();
             tick.Dispose();
             Desktop.Bind(Handle, []);

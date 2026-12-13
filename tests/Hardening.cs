@@ -51,6 +51,7 @@ static class Hardening
 
     public static void Run(Settings s, Rectangle r, Library lib, Form form)
     {
+        UpdateChecks.Run();
         Reject(() => MediaPaths.Local(@"C:\a\..\b.png"), "traversal");
         Reject(() => MediaPaths.Local(@"C:\a.png:stream"), "ADS");
         Reject(() => MediaPaths.Local(@"\\server\share\pic.png"), "UNC");

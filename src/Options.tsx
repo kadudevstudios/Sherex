@@ -242,6 +242,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
               ["light", t("Claro", "Light")],
             ])}
             {field("startup", t("Iniciar com Windows", "Launch at login"))}
+            {field("autoUpdates", t("Buscar atualizações no GitHub", "Check GitHub for updates"))}
             {field("tray", t("Fechar para a bandeja", "Close to tray"))}
             {field(
               "minimize",
@@ -433,7 +434,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
           <h3>{t("Sobre", "About")}</h3>
           <section className="fields">
             <div>
-              <b>SHEREX 1.0.0 RC1 · THE SCREEN EATER.</b>
+              <b>SHEREX {initial.version} · THE SCREEN EATER.</b>
               <p>
                 Developed by KaduDev Studios.
                 <br />

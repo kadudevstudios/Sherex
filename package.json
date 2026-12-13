@@ -1,6 +1,6 @@
 {
   "name": "sherex",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "SHEREX — THE SCREEN EATER. Screen capture and recording for Windows x64.",
   "scripts": {
     "test": "dotnet run --project tests",

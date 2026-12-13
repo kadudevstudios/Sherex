@@ -811,3 +811,5 @@ kbd {
     transition: none !important;
   }
 }
+.updates {margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;border-left:3px solid #ff6b00}
+.updates p {margin:6px 0 0}

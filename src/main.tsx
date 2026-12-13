@@ -38,6 +38,7 @@ import {
   nameOf,
 } from "./api";
 import { Options } from "./Options";
+import { UpdatePanel } from "./UpdatePanel";
 import { Editor } from "./Editor";
 import { LibraryPage } from "./Library";
 import "@fontsource-variable/inter";
@@ -331,7 +332,7 @@ function App() {
           </React.Fragment>
         ))}
         <div className="studio">
-          KaduDev Studios <small>v1.0.0 RC1</small>
+          KaduDev Studios <small>v{initial.version}</small>
         </div>
       </aside>
       <div className="workspace">
@@ -371,6 +372,7 @@ function App() {
         <main>
           <article>
             {page !== 0 && <h2>{pages[page]}</h2>}
+            <UpdatePanel {...{initial, page, t}} recording={!!clock} />
             {!!initial.conflicts.length && (
               <button className="warning" onClick={() => go(7)}>
                 <AlertTriangle />

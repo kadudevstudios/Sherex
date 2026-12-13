@@ -41,6 +41,12 @@ partial class QA
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Contains("updates"))
+        {
+            var release = Updates.Check(default).GetAwaiter().GetResult();
+            Console.WriteLine($"GitHub check OK. Current {Updates.Current}, newer {release?.Tag ?? "none"}");
+            return;
+        }
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         if (args.Contains("interrupt"))
         {
