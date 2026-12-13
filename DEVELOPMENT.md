@@ -19,7 +19,7 @@ Execute a preparação do README. Use `npm run build` para regenerar o ícone, v
 
 Use `npm test` depois de compilar a UI. A suíte abre janelas reais. Deixe o desktop visível, sem outras janelas sobre a área de teste. Captura a área de trabalho em memória e grava trechos da janela laranja no diretório temporário indicado no log. Não grava áudio. O teste do clipboard é pulado se houver dados. O teste de interface cria outro perfil, verifica o WebView2 e salva build/overview.png. A suíte retorna erro em falhas de asserção.
 
-Use `./build.ps1` para gerar release/1.0.0-rc.1/win-x64 e release/1.0.0-rc.1/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
+Use `./build.ps1` para gerar release/1.0.0-rc.2/win-x64 e release/1.0.0-rc.2/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
 
 ## Checklist manual complementar
 
@@ -51,3 +51,11 @@ Os relatórios locais em qa/results podem incluir nomes de pasta do Windows. Nã
 ## Conferir o pacote sem instalar
 
 Depois de compilar, execute `./qa/Payload.ps1` no PowerShell 7 com o 7-Zip instalado. Para indicar outro caminho, use o parâmetro `-SevenZip`. A verificação confere a versão do instalador e do aplicativo, extrai o pacote NSIS em uma pasta temporária e compara os hashes SHA-256 dos arquivos da pasta win-x64. A comparação não substitui o teste de instalação, atualização e remoção em um perfil descartável.
+
+## Publicar atualizações compatíveis
+
+A versão vem de AssemblyInformationalVersion, sem o sufixo de compilação. Use tags vX.Y.Z-rc.N para Preview e vX.Y.Z para estáveis. A consulta cobre as 100 releases mais recentes da API. A Preview aceita os dois formatos. Estáveis ignoram candidatas e pré-lançamentos. Se a versão mais nova não tiver instalador, o cliente oferece apenas as notas. Nunca substitua uma versão já distribuída pela mesma tag.
+
+Depois da aprovação da distribuição, publique o instalador como Sherex-Setup.exe na release correspondente. Confira o digest SHA-256 informado pela API. Preserve ProductName SHEREX Preview, CompanyName KaduDev Studios, FileVersion igual à versão sem v e suporte ao argumento /SHEREXUPDATE nos instaladores compatíveis. O NSIS aguarda até 15 segundos pela liberação do mutex, instala no perfil e reabre o aplicativo. Se a edição estável mudar de produto, diretório ou perfil, defina a migração antes de habilitar esse caminho.
+
+Execute `dotnet run --project qa -c Release -- updates` para uma consulta real sem instalação. Em uma máquina descartável, valide um upgrade com dois pacotes aprovados, backup do perfil, recusa, interrupção de rede, instalador adulterado, gravação em andamento e reabertura após o aceite.

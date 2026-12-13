@@ -1,4 +1,4 @@
-# Segurança e privacidade · 1.0.0-rc.1
+# Segurança e privacidade · 1.0.0-rc.2
 
 ## Escopo da revisão
 
@@ -39,3 +39,11 @@ O argumento /sha1 seleciona a impressão digital do certificado. O resumo de ass
 ## Publicação do código-fonte
 
 Antes de cada push, revise o índice e as referências, incluindo tags. Execute `git status --short`, `git diff --cached --check` e `gitleaks git . --log-opts=--all --redact`. Examine separadamente as mídias e o inventário de objetos. Não adicione logs locais, bancos, arquivos de ambiente, certificados, chaves ou artefatos compilados. Caso encontre um segredo, pare a publicação e providencie revogação, remoção do histórico afetado e nova verificação.
+
+## Atualizações
+
+O host consulta a API pública do GitHub via HTTPS sem autenticação nem cookies. A requisição inclui o IP da conexão e o User-Agent SHEREX com a versão. Não inclui arquivos, capturas, histórico ou preferências. A consulta automática é ativada por padrão e pode ser desligada em Configurações.
+
+O WebView2 não escolhe o endereço do instalador nem o caminho do arquivo. O host aceita somente o ativo Sherex-Setup.exe do repositório oficial, com redirecionamento HTTPS limitado a release-assets.githubusercontent.com. Há limite de 512 MiB e dez minutos. O instalador é conferido em arquivo aberto para leitura antes de pedir confirmação. Versão, empresa e produto são metadados declaratórios. O SHA-256 fornecido pela mesma API identifica o conteúdo, mas não protege contra comprometimento da conta publicadora. Ainda não há validação Authenticode pelo atualizador. Não instale caso não confie na publicação.
+
+O pacote usa a subpasta Updates do perfil da Preview. Uma falha ou cancelamento dispara tentativa de limpeza. Pacotes restantes com nomes GUID são removidos na próxima abertura, quando possível. A instalação não é transacional. Testar recuperação de falhas e assinatura antes do lançamento estável.

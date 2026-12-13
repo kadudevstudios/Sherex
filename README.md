@@ -4,9 +4,9 @@ A modern Windows screenshot and screen recording application developed by KaduDe
 
 Built for speed, productivity and a little bit of chaos.
 
-**1.0.0-rc.1 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
+**1.0.0-rc.2 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
 
-[Site oficial](https://sherexapp.netlify.app/) · [Notas no GitHub](https://github.com/kadudevstudios/Sherex/releases/tag/v1.0.0-rc.1)
+[Site oficial](https://sherexapp.netlify.app/) · [Notas no GitHub](https://github.com/kadudevstudios/Sherex/releases/tag/v1.0.0-rc.2)
 
 O SHEREX é um produto oficial da **KaduDev Studios** para capturar, editar, gravar e organizar a tela no Windows. O repositório publica o código-fonte. A [release histórica 0.9.0](https://github.com/kadudevstudios/Sherex/releases/tag/v0.9.0) é uma referência anterior. A branch `main` contém a prévia mais recente.
 
@@ -28,9 +28,19 @@ O ambiente validado é Windows 11 x64 com Microsoft Edge WebView2 Runtime e uma 
 
 Esta versão compartilha instalação e biblioteca com as candidatas 0.9.1. Feche a Preview pela bandeja e faça backup dos dados antes de atualizar. A versão 0.9.0 existente permanece separada. Consulte [notas da versão](RELEASE_NOTES.md), [segurança](SECURITY.md) e [licenças](LICENSES.md).
 
+## Atualizações pelo GitHub
+
+A partir da **1.0.0-rc.2**, o SHEREX consulta as releases públicas de kadudevstudios/Sherex ao abrir e a cada seis horas. Em **Configurações**, use **Verificar agora** ou desmarque **Buscar atualizações no GitHub** e salve. O SHEREX continua funcionando sem conexão.
+
+Quando houver uma versão mais recente, a visão geral exibe **Atualização disponível**. Use **Mais tarde** para ocultar o aviso nessa sessão. A opção permanece em Configurações. As versões portáteis direcionam ao GitHub. Releases que só oferecem fontes ou não têm pacote verificável não fornecem instalação pelo aplicativo.
+
+Em uma instalação padrão, clique em **Atualizar agora** para baixar o instalador disponível. Você pode cancelar o download. Salve as edições e finalize gravações antes de confirmar a instalação e o reinício. A atualização não tem reversão automática. Mantenha uma cópia dos dados.
+
+**Primeira instalação** — quem usa a 0.9.0, a série 0.9.1 ou a 1.0.0-rc.1 precisa instalar manualmente uma versão com o atualizador. O código publicado nesta candidata não inclui o binário. As instruções de compilação estão abaixo.
+
 ## Instalar e abrir
 
-Esta release disponibiliza o código-fonte. O instalador da versão anterior 0.9.1-rc.2 não corresponde a esta candidata. Após compilar localmente, use `release/1.0.0-rc.1/Sherex-Setup.exe` para instalar no perfil do Windows e abrir pelo menu Iniciar. Para rodar a versão portátil, mantenha toda a pasta `release/1.0.0-rc.1/win-x64` junta e abra `Sherex.exe`. O .NET e o FFmpeg vêm no pacote. É preciso ter o Microsoft Edge WebView2 Runtime. O instalador não o baixa. Os binários não têm assinatura Authenticode.
+Esta release disponibiliza o código-fonte. O instalador da versão anterior 0.9.1-rc.2 não corresponde a esta candidata. Após compilar localmente, use `release/1.0.0-rc.2/Sherex-Setup.exe` para instalar no perfil do Windows e abrir pelo menu Iniciar. Para rodar a versão portátil, mantenha toda a pasta `release/1.0.0-rc.2/win-x64` junta e abra `Sherex.exe`. O .NET e o FFmpeg vêm no pacote. É preciso ter o Microsoft Edge WebView2 Runtime. O instalador não o baixa. Os binários não têm assinatura Authenticode.
 
 A janela fecha para a bandeja por padrão. Clique duas vezes no ícone para restaurar, ou escolha **Sair** no menu antes de desinstalar. Use Aplicativos instalados do Windows para remover o programa. O desinstalador preserva a biblioteca e os arquivos pessoais.
 
@@ -95,7 +105,7 @@ Para gerar o pacote Windows, rode `./build.ps1`. O empacotamento exige o build G
 - A rolagem usa até 12 passos e compara áreas sobrepostas. Selecione conteúdo estático sem cabeçalhos fixos. Mover o mouse interrompe a sequência. Não há garantia de união correta com animações ou padrões repetidos.
 - FPS é uma meta. Carga elevada pode gerar repetição de quadros. Teste clipes curtos antes de gravações longas. Áudio usa WAV temporário e está sujeito ao limite do formato. A estimativa por bitrate não inclui áudio nem overhead.
 - O editor trabalha com imagens estáticas. Importar GIF usa o primeiro quadro. A prévia do histórico usa miniaturas. A reprodução usa o aplicativo associado no Windows.
-- O idioma inglês cobre a interface principal. Algumas mensagens nativas e frases de personalidade permanecem em português. Não há atualização automática.
+- O idioma inglês cobre a interface principal. Algumas mensagens nativas e frases de personalidade permanecem em português.
 - Esta build está em avaliação. Antes de distribuição pública, revisar licenças e fontes correspondentes, assinatura, áudio e a matriz de compatibilidade.
 
 Consulte [arquitetura](ARCHITECTURE.md), [desenvolvimento](DEVELOPMENT.md), [validação](VALIDATION.md), [créditos](THIRD-PARTY.md) e [mudanças](CHANGELOG.md).

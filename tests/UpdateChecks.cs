@@ -50,4 +50,3 @@ static class UpdateChecks
         Check(JsonSerializer.Deserialize<Settings>("{}")!.AutoUpdates,"legacy preferences");
     }
 }
-

@@ -1,4 +1,4 @@
-# SHEREX 1.0.0-rc.1
+# SHEREX 1.0.0-rc.2
 
 Copyright © 2026 KaduDev Studios. Software proprietário. Componentes de terceiros mantêm as respectivas licenças.
 

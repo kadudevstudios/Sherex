@@ -1,4 +1,14 @@
-# SHEREX 1.0.0-rc.1 · validação de pré-lançamento
+# SHEREX 1.0.0-rc.2 · validação de pré-lançamento
+
+## Atualizador · 13 de dezembro de 2026
+
+- Build da UI e publicação win-x64. Suíte executada separadamente com **106 PASS e 1 SKIP**. O clipboard estava ocupado. As 13 verificações adicionais cobrem comparação de versões, tags, canal estável, origem dos ativos, redirecionamento, hash, tamanho, preferências antigas e controle de busca na interface.
+- Consulta real à API do repositório com a versão local 1.0.0-rc.2. Nenhuma versão superior detectada. Foram verificadas 18 combinações de tela nas duas configurações de tema, idioma e tamanho.
+- Um ensaio no Chrome com a ponte de mensagens simulada mostrou o aviso de código-fonte sem instalar, adiamento, verificação manual, progresso e cancelamento. O ensaio não executou instaladores.
+- O ensaio de extração NSIS validou as versões e os hashes dos 42 arquivos. O instalador local tem 115.395.648 bytes e SHA-256 78379F0DDB271357D55A176528600033C47463D454A1526B954D266468A4600E.
+- Falta testar uma atualização real entre duas versões publicadas com pacotes compatíveis em máquina descartável. A assinatura digital, revisão de redistribuição e critérios de estabilidade continuam em aberto.
+
+## Histórico da 1.0.0-rc.1
 
 ## Ensaio de 13 de dezembro de 2026
 

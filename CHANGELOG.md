@@ -1,5 +1,12 @@
 # Histórico de versões
 
+## 1.0.0-rc.2 · 13 de dezembro de 2026
+
+- Busca automática e manual no GitHub, com aviso na visão geral e opção de adiar.
+- Comparação numérica de versões e separação dos canais Preview e estável.
+- Download com progresso, cancelamento e validação do tamanho, SHA-256 e metadados do instalador. Confirmação antes de fechar o SHEREX e reiniciar.
+- A edição portátil e as releases sem instalador compatível oferecem acesso às notas da versão.
+
 ## 1.0.0-rc.1 · 13 de dezembro de 2026
 
 - Pausar durante a inicialização do gravador agora mantém o relógio parado até a retomada. Cancelar antes de iniciar evita abrir o codificador.
