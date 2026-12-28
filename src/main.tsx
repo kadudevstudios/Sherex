@@ -43,6 +43,7 @@ import { Editor } from "./Editor";
 import { LibraryPage } from "./Library";
 import "@fontsource-variable/inter";
 import "./style.css";
+import "./v2.css";
 function Tools({
   t,
   go,
@@ -211,7 +212,6 @@ function App() {
     call<Init>("init").then((i) => {
       init(i);
       if (i.clipWarning) toast(i.clipWarning);
-      else if (i.settings.fun) toast("O SHEREX ESTÁ OBSERVANDO…");
     });
     refresh();
     events.add((e) => {
@@ -295,7 +295,9 @@ function App() {
     ).length;
   const shoot = (mode: string) => call("capture", { mode, video: false });
   return (
-    <div className={"app " + s.theme}>
+    <div
+      className={"app " + s.theme + " " + s.accent + (s.motion ? "" : " still")}
+    >
       <aside>
         <div className="brand">
           <img src="/mark.svg" />
@@ -321,7 +323,10 @@ function App() {
               }
               onClick={() => {
                 go(i);
-                if (i === 3 && s.fun) toast("OLHA QUANTA COISA EU GUARDEI.");
+                if (i === 3 && s.fun)
+                  toast(
+                    t("Tudo salvo neste dispositivo.", "Saved on this device."),
+                  );
               }}
             >
               <I />
@@ -372,7 +377,7 @@ function App() {
         <main>
           <article>
             {page !== 0 && <h2>{pages[page]}</h2>}
-            <UpdatePanel {...{initial, page, t}} recording={!!clock} />
+            <UpdatePanel {...{ initial, page, t }} recording={!!clock} />
             {!!initial.conflicts.length && (
               <button className="warning" onClick={() => go(7)}>
                 <AlertTriangle />
@@ -383,9 +388,15 @@ function App() {
             {(page === 0 || page === 8) && limit > 0 && (
               <button className="warning" onClick={() => go(8)}>
                 {s.fun && gb >= 28
-                  ? "QUEM TÁ COMENDO 28 GIGAS? É O SHEREX! 💀"
+                  ? t(
+                      "Já guardei 28 GB. Vamos revisar?",
+                      "I saved 28 GB. Time to review?",
+                    )
                   : s.fun && limit === 1
-                    ? "ESTOU FICANDO MAIS FORTE."
+                    ? t(
+                        "A coleção está crescendo.",
+                        "Your collection is growing.",
+                      )
                     : t("Limite atingido", "Limit reached")}{" "}
                 · {size(total)}
               </button>

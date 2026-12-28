@@ -244,6 +244,9 @@ class Selector : Form
 
     public Selector()
     {
+        Rectangle active;
+        try { active = Desktop.Active(); }
+        catch (Exception) { active = Rectangle.Empty; }
         frame = Desktop.Snap(desktop);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
@@ -302,6 +305,28 @@ class Selector : Form
         };
         KeyDown += (_, e) =>
         {
+            if (e.KeyCode is Keys.W or Keys.M)
+            {
+                var area = e.KeyCode == Keys.W ? active : Screen.FromPoint(System.Windows.Forms.Cursor.Position).Bounds;
+                if (area.IsEmpty) return;
+                area.Offset(-desktop.X, -desktop.Y);
+                start = null;
+                selection = Rectangle.Intersect(area, ClientRectangle);
+                Invalidate();
+            }
+            if (selection.Width >= 2 && selection.Height >= 2 && e.KeyCode is Keys.Left or Keys.Right or Keys.Up or Keys.Down)
+            {
+                int step = e.Control ? 10 : 1;
+                int dx = e.KeyCode == Keys.Left ? -step : e.KeyCode == Keys.Right ? step : 0;
+                int dy = e.KeyCode == Keys.Up ? -step : e.KeyCode == Keys.Down ? step : 0;
+                if (e.Shift)
+                    selection.Size = new Size(Math.Clamp(selection.Width + dx, 2, ClientSize.Width - selection.X),
+                        Math.Clamp(selection.Height + dy, 2, ClientSize.Height - selection.Y));
+                else
+                    selection.Location = new Point(Math.Clamp(selection.X + dx, 0, ClientSize.Width - selection.Width),
+                        Math.Clamp(selection.Y + dy, 0, ClientSize.Height - selection.Height));
+                Invalidate();
+            }
             if (e.KeyCode == Keys.Z)
             {
                 zoom = !zoom;
@@ -342,7 +367,7 @@ class Selector : Form
         }
         using var font = new Font("Segoe UI", 10, FontStyle.Bold);
         var text =
-            $"  {cursor.X + desktop.X}, {cursor.Y + desktop.Y}    {r.Width} × {r.Height} px     ↵ OK    Esc ×    Z +  ";
+            $"  {cursor.X + desktop.X}, {cursor.Y + desktop.Y}    {r.Width} × {r.Height} px     ↵ OK    Esc ×    Z +    W ▣    M ▤    Shift + ↔  ";
         var size = g.MeasureString(text, font);
         float x = Math.Clamp(cursor.X + 16, 0, Math.Max(0, Width - size.Width)),
             y = Math.Min(cursor.Y + 22, Height - 38);

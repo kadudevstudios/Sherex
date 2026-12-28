@@ -8,6 +8,8 @@ export type Entry = {
   seconds: number;
   bytes: number;
   thumb: string;
+  favorite?: boolean;
+  collection?: string;
 };
 export type Settings = {
   lang: string;
@@ -33,6 +35,9 @@ export type Settings = {
   minimize: boolean;
   startup: boolean;
   autoUpdates: boolean;
+  encoder: string;
+  motion: boolean;
+  accent: string;
 };
 export type Init = {
   version: string;
@@ -51,7 +56,12 @@ export type Library = {
   warning?: string;
 };
 export type Source = { src: string; name: string; bytes: number };
-export type Clock = { paused: boolean; seconds: number; ending: boolean };
+export type Clock = {
+  gpu: boolean;
+  paused: boolean;
+  seconds: number;
+  ending: boolean;
+};
 export type T = (pt: string, en: string) => string;
 export const nameOf = (e: Entry) => e.path.split("\\").pop()!;
 export const size = (n: number) =>

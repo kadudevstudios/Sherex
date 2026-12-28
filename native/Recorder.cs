@@ -216,6 +216,19 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
         return Process.Start(p) ?? throw new Exception("FFmpeg");
     }
 
+    public static async Task<bool> SupportsNvenc(int width, int height)
+    {
+        using var proc = Start(["-f","lavfi","-i",$"color=s={width}x{height}","-frames:v","1","-c:v","h264_nvenc","-preset","p4","-f","null","NUL"], false);
+        var errors = proc.StandardError.ReadToEndAsync();
+        try { await Wait(proc, TimeSpan.FromSeconds(6)); }
+        catch (TimeoutException) { return false; }
+        await errors;
+        return proc.ExitCode == 0;
+    }
+
+    public bool UsingGpu => usingGpu;
+    volatile bool usingGpu;
+
     public async Task<Item?> Run()
     {
         if (stop)
@@ -245,6 +258,7 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
                 if (s.Sound != "")
                     tracks.Add(new Track(s.Sound, true, Path.Combine(tmp, "out.wav"), Clock));
             }
+            usingGpu = s.Video == "mp4" && s.Encoder == "nvenc" && await SupportsNvenc(w,h);
             var args = new List<string>
             {
                 "-f",
@@ -264,7 +278,7 @@ public sealed class Recorder(Rectangle rect, Settings s, Library library)
             {
                 args.AddRange(
                     s.Video == "mp4"
-                        ? ["-c:v", "libx264", "-preset", "ultrafast"]
+                        ? UsingGpu ? ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20"] : ["-c:v", "libx264", "-preset", "ultrafast"]
                         : new string[]
                         {
                             "-c:v",

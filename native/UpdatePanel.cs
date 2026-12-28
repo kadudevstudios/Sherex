@@ -11,7 +11,7 @@ public partial class Shell
     string? announced;
     string Localize(string pt, string en) => s.Lang == "en" ? en : pt;
     bool Installed => string.Equals(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Programs", "SHEREX Preview", "Sherex.exe"), Application.ExecutablePath, StringComparison.OrdinalIgnoreCase);
+        "Programs", "SHEREX Alpha", "Sherex.exe"), Application.ExecutablePath, StringComparison.OrdinalIgnoreCase);
 
     async Task<object> CheckUpdates(bool automatic)
     {
@@ -60,7 +60,7 @@ public partial class Shell
             using var locked = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
             await Updates.Verify(locked, release, cancel.Token);
             var info = FileVersionInfo.GetVersionInfo(file);
-            if ("v" + info.FileVersion != tag || info.ProductName != "SHEREX Preview" || info.CompanyName != "KaduDev Studios")
+            if ("v" + info.FileVersion != tag || info.ProductName != "SHEREX Alpha" || info.CompanyName != "KaduDev Studios")
                 throw new InvalidDataException();
             if (cancel.IsCancellationRequested || IsDisposed) return;
             if (busy || rec != null || !Visible || WindowState == FormWindowState.Minimized)

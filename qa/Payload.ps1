@@ -2,7 +2,7 @@
 param([string]$SevenZip = "$env:ProgramFiles\7-Zip\7z.exe")
 $ErrorActionPreference = 'Stop'
 $version = (Get-Content "$PSScriptRoot/../package.json" -Raw | ConvertFrom-Json).version
-if ($version -notmatch '^\d+\.\d+\.\d+(-rc\.\d+)?$') { throw 'Invalid version' }
+if ($version -notmatch '^\d+\.\d+\.\d+(-(rc|alpha)\.\d+)?$') { throw 'Invalid version' }
 $bundle = (Resolve-Path "$PSScriptRoot/../release/$version").Path
 $root = Join-Path $bundle 'win-x64'
 $installer = Join-Path $bundle 'Sherex-Setup.exe'

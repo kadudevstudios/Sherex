@@ -13,7 +13,7 @@ partial class QA
         {
             Folder = Path.Combine(root, "captures"),
             Keys = ["", "", "", "", ""],
-            Fun = false,
+            Fun = true,
             Tray = false,
         };
         Directory.CreateDirectory("build/review");

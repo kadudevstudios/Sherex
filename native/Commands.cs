@@ -8,6 +8,27 @@ public partial class Shell
 {
     string? picked;
 
+    public static void InstallEncoder(string source)
+    {
+        MediaPaths.Local(source);
+        var target = Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe");
+        var stage = target + "." + Guid.NewGuid().ToString("N");
+        try
+        {
+            using (var input = File.OpenRead(source))
+            using (var output = new FileStream(stage, FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None))
+            {
+                if (input.Length > 500_000_000) throw new InvalidDataException("FFmpeg > 500 MB");
+                input.CopyTo(output);
+                output.Position = 0;
+                if (Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(output)) != "589E50B766D251AFDF181DD664D40BD94407E200B019989FD7468C7D118A28D0")
+                    throw new InvalidDataException("SHA-256 inválido / Expected Gyan FFmpeg 9.0.2 full.");
+            }
+            File.Move(stage, target);
+        }
+        finally { File.Delete(stage); }
+    }
+
     static string Data(Bitmap b) =>
         "data:image/png;base64," + Convert.ToBase64String(Library.Png(b));
 
@@ -27,6 +48,38 @@ public partial class Shell
             case "cancelUpdate":
                 download?.Cancel();
                 break;
+            case "organize":
+                await Task.Run(() => lib.Organize(Str("key"), p.GetProperty("favorite").GetBoolean(), Str("collection")));
+                Changed();
+                break;
+            case "readRegion":
+                if (busy || rec != null) throw new InvalidOperationException("SHEREX • ocupado / busy");
+                busy = true;
+                Hide();
+                try
+                {
+                    await Task.Delay(200);
+                    using var selector = new Selector();
+                    if (selector.ShowDialog() != DialogResult.OK) return null;
+                    using var region = selector.Crop();
+                    Restore();
+                    return await Task.Run(() => Vision.Read(region));
+                }
+                finally { busy = false; if (!Visible) Restore(); }
+            case "encoderStatus":
+                return File.Exists(Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe"));
+            case "encoderSite":
+                Open("https://www.gyan.dev/ffmpeg/builds/");
+                break;
+            case "encoderSetup":
+            {
+                if (busy || rec != null) throw new InvalidOperationException("SHEREX • ocupado / busy");
+                using var picker = new OpenFileDialog { Filter = "FFmpeg|ffmpeg.exe" };
+                if (picker.ShowDialog(this) != DialogResult.OK) return false;
+                var source = picker.FileName;
+                await Task.Run(() => InstallEncoder(source));
+                return true;
+            }
             case "review":
                 await Review();
                 break;
@@ -84,9 +137,9 @@ public partial class Shell
                         @"Software\Microsoft\Windows\CurrentVersion\Run"
                     );
                     if (next.Startup)
-                        key.SetValue("SherexPreview", "\"" + Application.ExecutablePath + "\"");
+                        key.SetValue("SherexAlpha", "\"" + Application.ExecutablePath + "\"");
                     else
-                        key.DeleteValue("SherexPreview", false);
+                        key.DeleteValue("SherexAlpha", false);
                 }
                 lib.Set("settings", next);
                 s = next;
@@ -184,6 +237,7 @@ public partial class Shell
                     });
                 }
             case "save":
+            case "ocr":
             case "copyData":
             {
                 var str = Str("data");
@@ -192,6 +246,7 @@ public partial class Shell
                 using var b = await Task.Run(() =>
                     Library.Decode(Convert.FromBase64String(str[(str.IndexOf(',') + 1)..]))
                 );
+                if (cmd == "ocr") return await Task.Run(() => Vision.Read(b));
                 if (cmd == "copyData")
                 {
                     Copy(b);

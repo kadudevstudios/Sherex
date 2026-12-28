@@ -3,20 +3,22 @@ Unicode true
 !include "x64.nsh"
 !include "FileFunc.nsh"
 Var UpdateMode
-Name "SHEREX Preview"
-OutFile "release\1.0.0-rc.2\Sherex-Setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\SHEREX Preview"
+Var Destination
+Var Staging
+Var Previous
+Name "SHEREX Alpha"
+OutFile "release\2.0.0-alpha.1\Sherex-Setup.exe"
+InstallDir "$LOCALAPPDATA\Programs\SHEREX Alpha"
 RequestExecutionLevel user
-SetCompressor /SOLID lzma
-SetCompressorDictSize 32
+SetCompressor zlib
 !define MUI_ICON "native\Sherex.ico"
 !define MUI_UNICON "native\Sherex.ico"
-!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SHEREXPreview"
-VIProductVersion "1.0.0.2"
+!define KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\SHEREXAlpha"
+VIProductVersion "2.0.0.1"
 VIAddVersionKey "CompanyName" "KaduDev Studios"
-VIAddVersionKey "ProductName" "SHEREX Preview"
+VIAddVersionKey "ProductName" "SHEREX Alpha"
 VIAddVersionKey "FileDescription" "SHEREX Setup"
-VIAddVersionKey "FileVersion" "1.0.0-rc.2"
+VIAddVersionKey "FileVersion" "2.0.0-alpha.1"
 VIAddVersionKey "LegalCopyright" "Copyright © 2026 KaduDev Studios"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
@@ -26,10 +28,10 @@ VIAddVersionKey "LegalCopyright" "Copyright © 2026 KaduDev Studios"
 !insertmacro MUI_LANGUAGE "PortugueseBR"
 !insertmacro MUI_LANGUAGE "English"
 !macro CheckRunning
-  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\KaduDev.Sherex.Preview") p.r0'
+  System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\KaduDev.Sherex.Alpha") p.r0'
   StrCmp $0 0 closed
   System::Call 'kernel32::CloseHandle(p r0)'
-  MessageBox MB_OK|MB_ICONSTOP "Feche SHEREX Preview pela bandeja antes de continuar." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "Feche SHEREX Alpha pela bandeja antes de continuar." /SD IDOK
   SetErrorLevel 3
   Abort
   closed:
@@ -44,7 +46,7 @@ Function .onInit
   StrCpy $3 100
   waitForExit:
     Sleep 150
-    System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\KaduDev.Sherex.Preview") p.r0'
+    System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\KaduDev.Sherex.Alpha") p.r0'
     StrCmp $0 0 checkRunning
     System::Call 'kernel32::CloseHandle(p r0)'
     IntOp $3 $3 - 1
@@ -71,23 +73,73 @@ Function .onInit
   normal:
 FunctionEnd
 Section
+  StrCpy $Destination "$INSTDIR"
+  CreateDirectory "$LOCALAPPDATA\Programs"
+  ClearErrors
+  GetTempFileName $Staging "$LOCALAPPDATA\Programs"
+  IfErrors failed
+  Delete "$Staging"
+  CreateDirectory "$Staging"
+  IfErrors failed
+  StrCpy $INSTDIR "$Staging"
   SetOutPath "$INSTDIR"
-  File /r "release\1.0.0-rc.2\win-x64\*"
+  File /r "release\2.0.0-alpha.1\win-x64\*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\SHEREX Preview.lnk" "$INSTDIR\Sherex.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayName" "SHEREX Preview"
+  IfErrors failed
+  SetOutPath "$LOCALAPPDATA\Programs"
+  StrCpy $INSTDIR "$Destination"
+  IfFileExists "$INSTDIR\Sherex.exe" upgrade fresh
+  upgrade:
+    IfFileExists "$INSTDIR\ffmpeg.exe" 0 backup
+    ClearErrors
+    CopyFiles /SILENT "$INSTDIR\ffmpeg.exe" "$Staging"
+    IfErrors failed
+  backup:
+    StrCpy $Previous "$Staging.SHEREX-Alpha.previous"
+    ClearErrors
+    Rename "$INSTDIR" "$Previous"
+    IfErrors failed
+    ClearErrors
+    Rename "$Staging" "$INSTDIR"
+    IfErrors undo installed
+  undo:
+    ClearErrors
+    Rename "$Previous" "$INSTDIR"
+    IfErrors manual failed
+  manual:
+    MessageBox MB_ICONSTOP "Restaure a pasta $Previous para $INSTDIR" /SD IDOK
+    SetErrorLevel 5
+    Abort
+  fresh:
+    RMDir "$INSTDIR"
+    ClearErrors
+    Rename "$Staging" "$INSTDIR"
+    IfErrors failed installed
+  failed:
+    SetErrorLevel 4
+    Abort
+  installed:
+  StrCmp $UpdateMode "1" 0 register
+  ClearErrors
+  Exec '"$INSTDIR\Sherex.exe"'
+  IfErrors launchFailed register
+  launchFailed:
+    StrCmp $Previous "" failed
+    ClearErrors
+    Rename "$INSTDIR" "$Staging"
+    IfErrors manual undo
+  register:
+  CreateShortcut "$SMPROGRAMS\SHEREX Alpha.lnk" "$INSTDIR\Sherex.exe"
+  WriteRegStr HKCU "${KEY}" "DisplayName" "SHEREX Alpha"
   WriteRegStr HKCU "${KEY}" "Publisher" "KaduDev Studios"
   WriteRegStr HKCU "${KEY}" "DisplayIcon" "$INSTDIR\Sherex.exe"
-  WriteRegStr HKCU "${KEY}" "DisplayVersion" "1.0.0-rc.2"
+  WriteRegStr HKCU "${KEY}" "DisplayVersion" "2.0.0-alpha.1"
   WriteRegStr HKCU "${KEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
-  StrCmp $UpdateMode "1" 0 done
-  Exec '"$INSTDIR\Sherex.exe"'
-  done:
 SectionEnd
 Section "Uninstall"
-  Delete "$SMPROGRAMS\SHEREX Preview.lnk"
+  Delete "$SMPROGRAMS\SHEREX Alpha.lnk"
   DeleteRegKey HKCU "${KEY}"
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "SherexPreview"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "SherexAlpha"
   !include "build\uninstall.nsh"
   Delete "$INSTDIR\Uninstall.exe"
   RMDir "$INSTDIR"

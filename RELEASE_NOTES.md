@@ -1,55 +1,26 @@
-# SHEREX Preview 1.0.0-rc.2
+# SHEREX 2.0.0-alpha.1
 
-13 de dezembro de 2026 · KaduDev Studios · Windows x64
+KaduDev Studios · Windows x64 · Pré-lançamento experimental
 
-Pré-lançamento para validação local. A versão 1.0.0 continua em avaliação. O executável e o instalador não têm assinatura digital.
+## Instalação
 
-## Atualizações pelo GitHub
+Baixe **Sherex-Setup.exe** e confira o SHA-256 em **SHA256SUMS.txt**. O instalador inclui o .NET 10 e requer Microsoft Edge WebView2 Runtime. Esta prévia está sem assinatura digital.
 
-A partir da **1.0.0-rc.2**, o SHEREX consulta as releases públicas de kadudevstudios/Sherex ao abrir e a cada seis horas. Em **Configurações**, use **Verificar agora** ou desmarque **Buscar atualizações no GitHub** e salve. O SHEREX continua funcionando sem conexão.
+Instale a Alpha manualmente ao lado da Preview. Ela usa uma biblioteca separada e recebe avisos apenas de novas Alphas. As capturas antigas continuam no perfil anterior. Evite manter as duas versões abertas com os mesmos atalhos globais.
 
-Quando houver uma versão mais recente, a visão geral exibe **Atualização disponível**. Use **Mais tarde** para ocultar o aviso nessa sessão. A opção permanece em Configurações. As versões portáteis direcionam ao GitHub. Releases que só oferecem fontes ou não têm pacote verificável não fornecem instalação pelo aplicativo.
+## Experimente
 
-Em uma instalação padrão, clique em **Atualizar agora** para baixar o instalador disponível. Você pode cancelar o download. Salve as edições e finalize gravações antes de confirmar a instalação e o reinício. A atualização não tem reversão automática. Mantenha uma cópia dos dados.
+- **Capture e leia.** Abra OCR na tela inicial, marque uma região e pressione Enter. Revise o texto antes de copiar. A leitura ocorre no Windows e depende do suporte de OCR para o idioma instalado.
+- **Ajuste a seleção.** W enquadra a janela em foco, M escolhe o monitor sob o cursor e as setas deslocam a seleção. Combine com Shift para redimensionar e Ctrl para saltar dez pixels.
+- **Edite uma cópia.** Adicione camadas de texto, ajuste a ordem, a posição e a transparência. Escolha efeito, fundo, margem e sombra. A prévia mostra a composição que será exportada. O projeto em camadas dura apenas durante a edição.
+- **Organize a biblioteca.** Abra uma miniatura, marque a estrela ou digite uma coleção e clique em Aplicar. Combine filtros e busca.
+- **Personalize.** Experimente laranja, menta ou íris, controle as animações e clique no mascote.
+- **Grave em MP4.** O padrão é x264 por CPU. Em placas NVIDIA compatíveis, selecione NVENC. Se a sondagem inicial falhar, o aplicativo usa a CPU. Microfone e áudio do sistema são opcionais.
 
-**Primeira instalação** — quem usa a 0.9.0, a série 0.9.1 ou a 1.0.0-rc.1 precisa instalar manualmente uma versão com o atualizador. O código publicado nesta candidata não inclui o binário. Consulte o README para compilar.
+## Gravação e compatibilidade
 
-## Para quem usa a 0.9.0
+O instalador não inclui FFmpeg. Siga **Recording.txt** ou use **Baixar** no gravador. O seletor exige o arquivo estático Gyan 9.0.2 full com o hash indicado. Outras versões podem ser recusadas. Capturas, OCR, histórico e editor funcionam separadamente.
 
-A Preview usa outro diretório de instalação, outro perfil de dados, outra entrada do menu Iniciar e outra chave de inicialização. As capturas originais permanecem na biblioteca anterior. Não há importação automática nesta prévia. Se as duas edições permanecerem abertas, os atalhos registrados pela primeira poderão aparecer como indisponíveis na segunda. Saia pela bandeja da edição que não pretende usar.
+Testes locais em Windows 11 x64 com um monitor. Ainda faltam Windows 10 build 19041 ou superior, DPI misto em monitores físicos, gravações de várias horas e atualização completa entre duas releases Alpha públicas. Rolagem permanece experimental. Uma interrupção forçada pode deixar mídia temporária no computador.
 
-## 1.0.0-rc.2 · 13 de dezembro de 2026
-
-- Busca automática e manual no GitHub, com aviso na visão geral e opção de adiar.
-- Comparação numérica de versões e separação dos canais Preview e estável.
-- Download com progresso, cancelamento e validação do tamanho, SHA-256 e metadados do instalador. Confirmação antes de fechar o SHEREX e reiniciar.
-- A edição portátil e as releases sem instalador compatível oferecem acesso às notas da versão.
-
-## 1.0.0-rc.1 · 13 de dezembro de 2026
-
-- Pausar durante a inicialização do gravador agora mantém o relógio parado até a retomada. Cancelar antes de iniciar evita abrir o codificador.
-- O gravador sinaliza a ausência de ffmpeg.exe em português e inglês. A barra diferencia a espera da pausa.
-- O botão do site oficial abre https://sherexapp.netlify.app/ por ação do usuário. A URL pessoal configurada continua separada.
-- Cinco novas verificações automatizadas. Esta é a primeira candidata da série 1.0.0. As candidatas 0.9.1 pertencem à série anterior.
-
-A série 0.9.1 Preview usa a mesma pasta de instalação e perfil. Para atualizar, preserve uma cópia da biblioteca, das capturas e das configurações. Saia pela bandeja antes de executar o instalador local.
-
-## Histórico da 0.9.1-rc.2
-
-- O SHEREX interrompe a remoção se detectar que o arquivo mudou após a seleção.
-- Exportações incompletas não assumem o nome de destino. Arquivos existentes são preservados.
-- A janela principal abre com aviso se os textos guardados estiverem corrompidos. O conteúdo original é mantido.
-- Na 0.9.1-rc.2, a suíte passou a cobrir 88 verificações, com teste adicional de colagem entre processos.
-
-## Mudanças acumuladas
-
-- A janela ativa usa os limites visíveis do DWM quando disponíveis. Uma seleção usa também a posição de soltura do mouse. A lista de monitores é atualizada ao recuperar o foco, e o temporizador verifica se a tela escolhida continua conectada.
-- A gravação trata término inesperado do codificador, tempo de espera excessivo, dispositivo indisponível e erro na faixa WAV. O histórico ignora arquivos parciais. A parada pode incluir repetição de quadros para manter duração. Atraso acima de dez segundos interrompe a operação com erro.
-- O histórico usa uma projeção SQLite ordenada sem miniaturas, agrupamento de consultas ao disco e lotes de 60 itens na interface. Os registros originais permanecem no banco.
-- PNG é escrito diretamente no fluxo, e JPEG e WebP recebem pixels do bitmap. A imagem é validada antes da decodificação completa. Limites de 128 MiB no arquivo de entrada, 50 milhões de pixels e 32.767 pixels por eixo. Dimensões extremas ainda podem ultrapassar limites do ambiente.
-- Navegação compacta, atualização com indicação de progresso, tratamento de respostas fora de ordem, diálogos com foco nativo e Esc, Ctrl+Z e Ctrl+Y no editor, avisos de áudio ausente e preferência por movimento reduzido.
-- Instalador por usuário, com compressão LZMA, detecção do WebView2 e bloqueio durante uso da Preview. O FFmpeg completo continua incluído.
-
-## Antes de instalar
-
-Use a pasta release/1.0.0-rc.2. Compare os arquivos com SHA256SUMS.txt. Mantenha os arquivos ao lado do executável na versão portátil. Consulte [validação](VALIDATION.md), [segurança](SECURITY.md) e [licenças](LICENSES.md) para limitações e critérios de liberação.
+O instalador prepara uma pasta nova, guarda a anterior e tenta restaurá-la se a troca ou a criação do processo falhar. Essa recuperação não cobre erros depois que o aplicativo abriu. Faça backup do perfil antes de atualizar.

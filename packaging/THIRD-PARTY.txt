@@ -1,0 +1,18 @@
+SHEREX Alpha 2.0.0-alpha.1 | Windows x64
+Copyright © 2026 KaduDev Studios. All rights reserved.
+https://sherexapp.netlify.app/
+
+Third-party notices are included here and in the licenses directory.
+.NET 10, Windows SDK projections and Windows Desktop | MIT and included notices
+Microsoft.Data.Sqlite / Microsoft.Data.Sqlite.Core | MIT, © Microsoft Corporation. All rights reserved. See DotNet-MIT.txt for the MIT terms.
+SQLite | Public domain
+SQLitePCLRaw 3.0.5 | Copyright 2014-2025 SourceGear, LLC. Apache License 2.0
+Microsoft WebView2 SDK | See Microsoft.Web.WebView2-LICENSE.txt and NOTICE
+SkiaSharp and Skia | See SkiaSharp and native Win32 notices
+NAudio | MIT
+React, React DOM, scheduler, qrcode, dijkstrajs | MIT
+Lucide | ISC/MIT
+Inter | SIL Open Font License 1.1
+NSIS | See NSIS-COPYING.txt
+The dependency inventories include build-time and other-platform packages.
+FFmpeg is a separate optional prerequisite for recording. It is not part of this installer.

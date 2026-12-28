@@ -26,6 +26,9 @@ static class UpdateChecks
         static UpdateRelease Pick(string current,params object[] items)
             => Updates.Select(JsonSerializer.Serialize(items), current);
         var ten = Release("v1.0.0-rc.10",digest:hash);
+        Check(Pick("2.0.0-alpha.1", Release("v2.0.0-alpha.10"), Release("v2.0.0-alpha.2"))?.Tag=="v2.0.0-alpha.10","numeric alpha");
+        Check(Pick("2.0.0-alpha.1", Release("v2.0.0-rc.1"),Release("v2.0.0",preview:false))==null,"alpha channel isolated");
+        Check(Pick("1.0.0-rc.2",Release("v2.0.0-alpha.1"))==null,"RC ignores alpha");
         var two = Release("v1.0.0-rc.2");
         var stable = Release("v1.0.0",preview:false);
         Check(Pick("1.0.0-rc.2", two, Release("v0.9.1-rc.2",preview:false)) == null,"no downgrade or repeat");

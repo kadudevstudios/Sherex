@@ -25,10 +25,10 @@ public static class Updates
 
     static Version? Parse(string tag)
     {
-        var m = Regex.Match(tag, @"\Av(0|[1-9][0-9]{0,7})\.(0|[1-9][0-9]{0,7})\.(0|[1-9][0-9]{0,7})(?:-rc\.([1-9][0-9]{0,7}))?\z");
+        var m = Regex.Match(tag, @"\Av(0|[1-9][0-9]{0,7})\.(0|[1-9][0-9]{0,7})\.(0|[1-9][0-9]{0,7})(?:-(alpha|rc)\.([1-9][0-9]{0,7}))?\z");
         if (!m.Success) return null;
         return new Version(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value),
-            int.Parse(m.Groups[3].Value), m.Groups[4].Success ? int.Parse(m.Groups[4].Value) : int.MaxValue);
+            int.Parse(m.Groups[3].Value), m.Groups[4].Success ? int.Parse(m.Groups[5].Value) + (m.Groups[4].Value == "rc" ? 100_000_000 : 0) : int.MaxValue);
     }
 
     public static UpdateRelease? Select(string json, string current)
@@ -41,6 +41,7 @@ public static class Updates
         {
             if (item.GetProperty("draft").GetBoolean()) continue;
             var tag = item.GetProperty("tag_name").GetString() ?? "";
+            if (current.Contains("-alpha.") != tag.Contains("-alpha.")) continue;
             var version = Parse(tag);
             if (version == null || version <= best) continue;
             bool candidate = version.Revision != int.MaxValue;

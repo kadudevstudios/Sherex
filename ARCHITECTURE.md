@@ -22,3 +22,9 @@ As mudanças de versão devem manter as configurações e migrar o banco com bac
 ## Referências técnicas
 
 [Conteúdo local WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/working-with-local-content), [RegisterHotKey](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-registerhotkey), [CopyFromScreen](https://learn.microsoft.com/en-us/dotnet/api/system.drawing.graphics.copyfromscreen), [afinidade de exibição](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-setwindowdisplayaffinity), [WASAPI loopback do NAudio](https://github.com/naudio/NAudio/blob/master/Docs/WasapiLoopbackCapture.md) e [formatos FFmpeg](https://ffmpeg.org/ffmpeg-formats.html).
+
+## Alpha 2
+
+Vision.cs adapta os pixels à dimensão máxima do Windows OCR e usa o idioma do perfil. Focus.tsx mostra a revisão antes da cópia. Compose.tsx compõe o canvas base com efeitos e textos na resolução de saída. Limita a prévia a 1100 × 720 e libera seu buffer ao recolher o painel. O histórico raster de desfazer é independente das camadas.
+
+Favorite e Collection são metadados opcionais no JSON de items. O gatilho de listing reflete as alterações sem carregar as miniaturas. O atualizador separa tags alpha das demais. O NSIS extrai no volume do destino e mantém uma cópia da pasta antiga durante a troca. O perfil é separado dos binários.

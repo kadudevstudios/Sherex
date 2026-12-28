@@ -26,6 +26,8 @@ function clone(c: HTMLCanvasElement) {
   b.getContext("2d")!.drawImage(c, 0, 0);
   return b;
 }
+import { Composition, compose, blank } from "./Compose";
+import { ReadText } from "./Focus";
 export function Editor({
   source,
   load,
@@ -52,6 +54,7 @@ export function Editor({
     [h, height] = useState(0),
     [ext, encode] = useState(format),
     [prefix, name] = useState("");
+  const [design, setDesign] = useState(blank);
   function sync(c: HTMLCanvasElement) {
     width(c.width);
     height(c.height);
@@ -59,6 +62,7 @@ export function Editor({
   function commit() {
     const c = ref.current!,
       list = stack.current.slice(0, pos + 1);
+    for (const old of stack.current.slice(pos + 1)) old.width = 0;
     list.push(clone(c));
     while (
       list.length > 2 &&
@@ -102,6 +106,7 @@ export function Editor({
   useEffect(() => {
     if (!source) return;
     drag.current = [];
+    setDesign(blank);
     const im = new Image();
     im.onload = () => {
       const c = ref.current!;
@@ -250,7 +255,9 @@ export function Editor({
     }
   }
   async function save(copy: boolean) {
-    const data = ref.current!.toDataURL();
+    const result = compose(ref.current!, design);
+    const data = result.toDataURL();
+    if (result !== ref.current) result.width = 0;
     if (copy) {
       await call("copyData", { data });
       toast(t("Copiado", "Copied"));
@@ -373,6 +380,13 @@ export function Editor({
               }}
             />
           </div>
+          <Composition
+            t={t}
+            base={ref.current}
+            revision={stack.current[pos]}
+            d={design}
+            set={setDesign}
+          />
           <div className="row">
             <input
               type="number"
@@ -421,6 +435,7 @@ export function Editor({
                 <option key={x}>{x}</option>
               ))}
             </select>
+            <ReadText t={t} image={() => ref.current!.toDataURL()} />
             <button className="primary" onClick={() => save(false)}>
               <Save />
               {t("Salvar cópia", "Save copy")}

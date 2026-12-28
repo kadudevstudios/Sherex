@@ -1,5 +1,11 @@
 # Histórico de versões
 
+## 2.0.0-alpha.1
+
+- Canal Alpha separado, OCR do Windows, ajustes da seleção por teclado, MP4 NVENC e importação verificada do codificador.
+- Camadas de texto, prévia da exportação, efeitos, fundos, favoritos e coleções.
+- Mascote interativo, temas de destaque e controle de movimento. O instalador preserva a pasta anterior nas atualizações.
+
 ## 1.0.0-rc.2 · 13 de dezembro de 2026
 
 - Busca automática e manual no GitHub, com aviso na visão geral e opção de adiar.

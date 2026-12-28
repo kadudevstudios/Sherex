@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { ReadText, Scout } from "./Focus";
+import { memo, useState, useEffect, useRef } from "react";
 import {
   Image,
+  Star,
   Film,
   FolderOpen,
   Clock3,
@@ -50,6 +52,7 @@ function Thumb({ entry }: { entry: Entry }) {
         if (rows[0].isIntersecting) {
           observer.disconnect();
           call<string>("thumb", { key: entry.id }).then((data) => {
+            if (ref.current !== img) return;
             img.src = "data:image/jpeg;base64," + data;
           });
         }
@@ -61,7 +64,7 @@ function Thumb({ entry }: { entry: Entry }) {
   }, [entry.id]);
   return <img ref={ref} alt="" />;
 }
-function Terrain() {
+const Terrain = memo(function Terrain() {
   return (
     <svg
       className="terrain"
@@ -71,9 +74,9 @@ function Terrain() {
     >
       <defs>
         <linearGradient id="fade">
-          <stop stopColor="#ff6b00" stopOpacity="0" />
-          <stop offset=".46" stopColor="#ff6b00" />
-          <stop offset="1" stopColor="#ff9b44" />
+          <stop stopColor="var(--accent)" stopOpacity="0" />
+          <stop offset=".46" stopColor="var(--accent)" />
+          <stop offset="1" stopColor="var(--glow)" />
         </linearGradient>
       </defs>
       {Array.from({ length: 36 }, (_, i) => (
@@ -98,7 +101,7 @@ function Terrain() {
       ))}
     </svg>
   );
-}
+});
 export function LibraryPage({
   db,
   s,
@@ -113,11 +116,15 @@ export function LibraryPage({
     [q, query] = useState(""),
     [filter, setFilter] = useState(""),
     [sort, order] = useState("new"),
+    [collection, setCollection] = useState(""),
+    [favorites, setFavorites] = useState(false),
+    [folder, setFolder] = useState(""),
+    [star, setStar] = useState(false),
     [rename, setName] = useState("");
   const [limit, setLimit] = useState(60);
   useEffect(() => {
     setLimit(60);
-  }, [q, sort, filter]);
+  }, [q, sort, filter, collection, favorites]);
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (selected) dialog.current?.showModal();
@@ -148,6 +155,9 @@ export function LibraryPage({
     });
   const home = page === 0,
     storage = page === 8;
+  const folders = Array.from(
+    new Set(db.items.map((i) => i.collection || "").filter(Boolean)),
+  ).sort();
   const items = home
     ? live.slice(0, 4)
     : storage
@@ -155,7 +165,11 @@ export function LibraryPage({
       : db.items
           .filter(
             (i) =>
-              nameOf(i).toLowerCase().includes(q.toLowerCase()) &&
+              (!favorites || i.favorite) &&
+              (!collection || i.collection === collection) &&
+              (nameOf(i) + " " + (i.collection || ""))
+                .toLowerCase()
+                .includes(q.trim().toLowerCase()) &&
               (!filter ||
                 i.kind === filter ||
                 (filter === "old" && i.time < Date.now() - s.days * 86400000)),
@@ -169,6 +183,8 @@ export function LibraryPage({
           );
   function inspect(e: Entry) {
     select(e);
+    setFolder(e.collection || "");
+    setStar(!!e.favorite);
     setName(nameOf(e).replace(/\.[^.]+$/, ""));
   }
   const e = selected;
@@ -188,6 +204,7 @@ export function LibraryPage({
         <>
           <section className="hero">
             <Terrain />
+            {s.fun && <Scout t={t} />}
             <div className="eyebrow">
               <span /> THE SCREEN EATER
             </div>
@@ -212,6 +229,7 @@ export function LibraryPage({
                 <Video />
                 {t("Gravar tela", "Record Screen")}
               </button>
+              <ReadText t={t} />
               <button onClick={() => go(3)}>
                 <History />
                 {t("Ver histórico", "Open History")}
@@ -333,6 +351,24 @@ export function LibraryPage({
       </div>
       {page === 3 && (
         <div className="row filters">
+          <button
+            aria-pressed={favorites}
+            className={favorites ? "chosen" : ""}
+            title={t("Favoritos", "Favorites")}
+            onClick={() => setFavorites(!favorites)}
+          >
+            <Star fill={favorites ? "currentColor" : "none"} />
+          </button>
+          <select
+            aria-label={t("Coleção", "Collection")}
+            value={collection}
+            onChange={(ev) => setCollection(ev.target.value)}
+          >
+            <option value="">{t("Coleções", "Collections")}</option>
+            {folders.map((f) => (
+              <option key={f}>{f}</option>
+            ))}
+          </select>
           <Search />
           <input
             className="grow"
@@ -370,8 +406,12 @@ export function LibraryPage({
             >
               <Thumb entry={i} />
               <div>
-                <b>{nameOf(i)}</b>
+                <b>
+                  {i.favorite && <Star className="star" fill="currentColor" />}
+                  {nameOf(i)}
+                </b>
                 <small>
+                  {i.collection && i.collection + " · "}
                   {date(i)} ·{" "}
                   {i.bytes < 0 ? t("Ausente", "Missing") : size(i.bytes)}
                 </small>
@@ -447,6 +487,47 @@ export function LibraryPage({
               {e.w} × {e.h} · {size(e.bytes)} ·{" "}
               {new Date(e.time).toLocaleString()} · {duration(e.seconds)}
             </small>
+            <div className="row">
+              <button
+                title={t("Favorito", "Favorite")}
+                aria-pressed={star}
+                onClick={() => setStar(!star)}
+              >
+                <Star
+                  className={star ? "star" : ""}
+                  fill={star ? "currentColor" : "none"}
+                />
+              </button>
+              <input
+                list="collections"
+                maxLength={48}
+                value={folder}
+                onChange={(ev) => setFolder(ev.target.value)}
+                placeholder={t(
+                  "Criar ou escolher coleção",
+                  "Create or choose collection",
+                )}
+              />
+              <datalist id="collections">
+                {folders.map((f) => (
+                  <option key={f} value={f} />
+                ))}
+              </datalist>
+              <button
+                onClick={async () => {
+                  await call("organize", {
+                    key: e.id,
+                    favorite: star,
+                    collection: folder,
+                  });
+                  select(undefined);
+                  setCollection("");
+                  toast(t("Organização salva", "Library updated"));
+                }}
+              >
+                {t("Aplicar", "Apply")}
+              </button>
+            </div>
             {e.bytes >= 0 && (
               <>
                 <div className="row">

@@ -1,0 +1,14 @@
+SHEREX Alpha 2.0.0-alpha.1 | Windows x64
+
+Gravação opcional / Optional recording
+1. https://www.gyan.dev/ffmpeg/builds/ — FFmpeg 9.0.2 full (Windows x64, static)
+2. Extraia / Extract the archive.
+3. Gravador de tela > Selecionar ffmpeg.exe / Screen recorder > Select ffmpeg.exe
+4. Escolha / Select bin\ffmpeg.exe
+
+SHA-256 589E50B766D251AFDF181DD664D40BD94407E200B019989FD7468C7D118A28D0
+
+O seletor confere esse arquivo antes de copiá-lo. Se a versão mudar, outras builds serão recusadas pelo seletor.
+O desinstalador mantém o arquivo adicionado manualmente. MP4 usa CPU por padrão. NVIDIA é opcional.
+The picker accepts only this exact file. Other builds will be rejected. Uninstall preserves user-added FFmpeg.
+MP4 uses CPU by default. NVIDIA is optional. Capture, OCR and editing work without FFmpeg.

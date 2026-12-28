@@ -11,7 +11,7 @@
 
 ## Ambiente
 
-Windows x64 com sessão interativa desbloqueada, Node 24, npm, PowerShell 7, SDK .NET 10, WebView2 Runtime e FFmpeg full no PATH. O empacotador espera a estrutura do build Gyan com bin/ffmpeg.exe e LICENSE na pasta pai de bin. O pacote auditado usa FFmpeg full 9.0.2 de Gyan. Novos builds do codificador precisam de revisão de origem, licença, hash e regressão. O script baixa NSIS portátil e verifica o hash fixado. O executável publicado inclui runtime gerenciado. As DLLs nativas, UI e FFmpeg precisam permanecer ao lado dele.
+Windows x64 com sessão interativa desbloqueada, Node 24, npm, PowerShell 7, SDK .NET 10, WebView2 Runtime e FFmpeg full no PATH. O empacotador verifica a cópia de QA do FFmpeg full 9.0.2 de Gyan. O instalador não a inclui. Novos builds do codificador precisam de revisão de origem, licença, hash e regressão. O script baixa NSIS portátil e verifica o hash fixado. O executável publicado inclui runtime gerenciado. Mantenha ao lado dele as DLLs nativas e a UI. O gravador procura ffmpeg.exe nessa pasta.
 
 ## Rotina
 
@@ -19,7 +19,7 @@ Execute a preparação do README. Use `npm run build` para regenerar o ícone, v
 
 Use `npm test` depois de compilar a UI. A suíte abre janelas reais. Deixe o desktop visível, sem outras janelas sobre a área de teste. Captura a área de trabalho em memória e grava trechos da janela laranja no diretório temporário indicado no log. Não grava áudio. O teste do clipboard é pulado se houver dados. O teste de interface cria outro perfil, verifica o WebView2 e salva build/overview.png. A suíte retorna erro em falhas de asserção.
 
-Use `./build.ps1` para gerar release/1.0.0-rc.2/win-x64 e release/1.0.0-rc.2/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
+Use `./build.ps1` para gerar release/2.0.0-alpha.1/win-x64 e release/2.0.0-alpha.1/Sherex-Setup.exe. O pacote anterior da pasta win-x64 é movido para build/previous-* para evitar resíduos. O parâmetro -SkipTests serve para iteração local. Não use esse parâmetro como evidência de validação.
 
 ## Checklist manual complementar
 
@@ -44,18 +44,26 @@ Use PowerShell 7. Verifique a origem do FFmpeg e do NSIS. A restauração normal
 - `dotnet run --project qa -c Release -- review` percorre todas as telas com dois perfis de exibição e testa o cancelamento do atraso.
 - `dotnet run --project qa -c Release -- clipboard` substitui brevemente a área de transferência do Windows e tenta restaurá-la. Use em perfil de testes sem conteúdo importante. A rotina rejeita formatos que não consegue preservar. Uma alteração externa durante o teste pode impedir a restauração. O receptor é outro processo de QA com WinForms e WPF.
 - `dotnet run --project tests -- --mic` é opcional. Captura cerca de dois segundos do microfone padrão. Execute apenas em ambiente consentido. A mídia é removida após a inspeção com ffprobe.
-- `./qa/Install.ps1` faz instalação real para o usuário atual, compara hashes, testa a interface e a segunda instância e desinstala a Preview. Execute sem instalação Preview preexistente. Ele preserva o perfil de dados.
+- `./qa/Install.ps1` faz instalação real para o usuário atual, compara hashes, testa a interface e a segunda instância e desinstala a Alpha. Execute sem instalação Alpha preexistente. Ele preserva o perfil de dados.
 
 Os relatórios locais em qa/results podem incluir nomes de pasta do Windows. Não publique os logs brutos.
+
+- `./qa/Recovery.ps1` compila a seção de troca do NSIS com arquivos de teste dentro de build. Exercita troca bem-sucedida e falhas simuladas de renomeação e início de processo.
+- `dotnet run --project qa -c Release -- 7 nvenc` testa NVENC. Verifique a saída gpu=True e inspecione a mídia com ffprobe.
+- O empacotamento demanda FFmpeg para a suíte local. O binário fica fora do instalador público.
 
 ## Conferir o pacote sem instalar
 
 Depois de compilar, execute `./qa/Payload.ps1` no PowerShell 7 com o 7-Zip instalado. Para indicar outro caminho, use o parâmetro `-SevenZip`. A verificação confere a versão do instalador e do aplicativo, extrai o pacote NSIS em uma pasta temporária e compara os hashes SHA-256 dos arquivos da pasta win-x64. A comparação não substitui o teste de instalação, atualização e remoção em um perfil descartável.
 
+## Preparar a prévia local
+
+Execute `./qa/PrepareRelease.ps1` após o empacotamento. A rotina verifica o conteúdo, prepara os três anexos em `release/2.0.0-alpha.1/GitHub` e coloca a descrição ao lado da pasta. Use o título SHEREX 2.0.0-alpha.1, tag v2.0.0-alpha.1 e marque pré-lançamento. Não inclua arquivos da pasta build nem o perfil local.
+
 ## Publicar atualizações compatíveis
 
-A versão vem de AssemblyInformationalVersion, sem o sufixo de compilação. Use tags vX.Y.Z-rc.N para Preview e vX.Y.Z para estáveis. A consulta cobre as 100 releases mais recentes da API. A Preview aceita os dois formatos. Estáveis ignoram candidatas e pré-lançamentos. Se a versão mais nova não tiver instalador, o cliente oferece apenas as notas. Nunca substitua uma versão já distribuída pela mesma tag.
+A versão vem de AssemblyInformationalVersion, sem o sufixo de compilação. Use tags vX.Y.Z-alpha.N com o indicador de pré-lançamento no GitHub. A consulta cobre as 100 releases mais recentes da API. A Alpha ignora RCs e estáveis. Estáveis ignoram candidatas e pré-lançamentos. Se a versão mais nova não tiver instalador, o cliente oferece apenas as notas. Nunca substitua uma versão já distribuída pela mesma tag.
 
-Depois da aprovação da distribuição, publique o instalador como Sherex-Setup.exe na release correspondente. Confira o digest SHA-256 informado pela API. Preserve ProductName SHEREX Preview, CompanyName KaduDev Studios, FileVersion igual à versão sem v e suporte ao argumento /SHEREXUPDATE nos instaladores compatíveis. O NSIS aguarda até 15 segundos pela liberação do mutex, instala no perfil e reabre o aplicativo. Se a edição estável mudar de produto, diretório ou perfil, defina a migração antes de habilitar esse caminho.
+Depois da aprovação da distribuição, publique o instalador como Sherex-Setup.exe na release correspondente. Confira o digest SHA-256 informado pela API. Preserve ProductName SHEREX Alpha, CompanyName KaduDev Studios, FileVersion igual à versão sem v e suporte ao argumento /SHEREXUPDATE nos instaladores compatíveis. O NSIS aguarda até 15 segundos pela liberação do mutex, instala no perfil e reabre o aplicativo. Se a edição estável mudar de produto, diretório ou perfil, defina a migração antes de habilitar esse caminho.
 
 Execute `dotnet run --project qa -c Release -- updates` para uma consulta real sem instalação. Em uma máquina descartável, valide um upgrade com dois pacotes aprovados, backup do perfil, recusa, interrupção de rede, instalador adulterado, gravação em andamento e reabertura após o aceite.

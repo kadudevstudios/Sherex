@@ -20,15 +20,26 @@ if(!$SkipTests){npm test; if($LASTEXITCODE){throw 'Tests'}}
 $publishLock=Join-Path $PSScriptRoot 'native/packages.publish.lock.json'
 dotnet restore native --locked-mode -r win-x64 -p:SelfContained=true -p:PublishSingleFile=true "-p:NuGetLockFilePath=$publishLock"
 if($LASTEXITCODE){throw 'NuGet publish lock'}
-$out=Join-Path $PSScriptRoot 'release\1.0.0-rc.2\win-x64'
+$out=Join-Path $PSScriptRoot 'release\2.0.0-alpha.1\win-x64'
 if(Test-Path $out){Move-Item -LiteralPath $out -Destination (Join-Path $PSScriptRoot ('build\previous-'+[guid]::NewGuid()))}
 dotnet publish native --no-restore "-p:NuGetLockFilePath=$publishLock" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o $out
 if($LASTEXITCODE){throw 'Publish'}
 if(Test-Path "$out\libSkiaSharp.pdb"){Remove-Item -LiteralPath "$out\libSkiaSharp.pdb"}
-Copy-Item build/ffmpeg.exe $out
-Copy-Item (Join-Path (Split-Path (Split-Path $ff)) 'LICENSE') "$out\FFmpeg-LICENSE.txt"
-Copy-Item THIRD-PARTY.md,LICENSES.md $out
+if(Test-Path "$out/ffmpeg.exe"){throw 'Unexpected FFmpeg in distribution'}
+Copy-Item packaging/Recording.txt,packaging/THIRD-PARTY.txt $out
 $notices=New-Item -ItemType Directory -Force "$out\licenses"
+$runtimeVersion=(Get-Content native/obj/project.assets.json -Raw | ConvertFrom-Json -AsHashtable).libraries.Keys | Where-Object {$_ -like 'Microsoft.NETCore.App.Runtime.win-x64/*'} | Select-Object -First 1
+$runtimeVersion=($runtimeVersion -split '/')[-1]
+if (!$runtimeVersion){$runtimeVersion=(dotnet --list-runtimes | Where-Object {$_ -like 'Microsoft.NETCore.App 10.*'} | Select-Object -Last 1).Split(' ')[1]}
+$core="$HOME/.nuget/packages/microsoft.netcore.app.runtime.win-x64/$runtimeVersion"
+Copy-Item "$core/LICENSE.TXT" "$notices/DotNet-MIT.txt"
+Copy-Item "$core/THIRD-PARTY-NOTICES.TXT" "$notices/DotNet-Third-Party.txt"
+Copy-Item "$HOME/.nuget/packages/microsoft.windowsdesktop.app.runtime.win-x64/$runtimeVersion/LICENSE" "$notices/WindowsDesktop-MIT.txt"
+Copy-Item node_modules/detect-libc/LICENSE "$notices/SQLitePCLRaw-Apache-2.0.txt"
+Copy-Item node_modules/dijkstrajs/LICENSE.md "$notices/dijkstrajs-LICENSE.md"
+Copy-Item node_modules/scheduler/LICENSE "$notices/scheduler-LICENSE.txt"
+Copy-Item build/COPYING "$notices/NSIS-COPYING.txt"
+"SQLite is Public Domain — https://sqlite.org/copyright.html" | Set-Content "$notices/SQLite-LICENSE.txt"
 $deps=(Get-Content $publishLock -Raw | ConvertFrom-Json -AsHashtable).dependencies.Values
 foreach($target in $deps){foreach($key in $target.Keys){
  $pkg=Join-Path "$HOME\.nuget\packages" ($key.ToLower()+'\'+$target[$key].resolved)

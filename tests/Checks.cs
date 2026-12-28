@@ -54,6 +54,20 @@ static class Checks
             Invoke("OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, 50, 60, 0));
             Invoke("OnMouseMove", new MouseEventArgs(MouseButtons.Left, 1, 370, 240, 0));
             Invoke("OnMouseUp", new MouseEventArgs(MouseButtons.Left, 1, 370, 240, 0));
+            var properties = form.GetType().GetProperty("Area");
+            Rectangle Area() => (Rectangle)properties.GetValue(form);
+            var initial = Area();
+            Invoke("OnKeyDown", new KeyEventArgs(Keys.Control | Keys.Right));
+            Invoke("OnKeyDown", new KeyEventArgs(Keys.Shift | Keys.Up));
+            if (Area() != new Rectangle(initial.X + 10, initial.Y, 320, 179))
+                throw new Exception("keyboard selection");
+            Console.WriteLine("PASS selection move and resize");
+            Invoke("OnKeyDown", new KeyEventArgs(Keys.M));
+            if (Area() != Screen.FromPoint(Cursor.Position).Bounds)
+                throw new Exception("monitor shortcut");
+            Console.WriteLine("PASS monitor selection shortcut");
+            Invoke("OnMouseDown", new MouseEventArgs(MouseButtons.Left, 1, 50, 60, 0));
+            Invoke("OnMouseUp", new MouseEventArgs(MouseButtons.Left, 1, 370, 240, 0));
             Invoke("OnKeyDown", new KeyEventArgs(Keys.Enter));
         };
         timer.Start();

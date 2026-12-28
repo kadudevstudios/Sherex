@@ -1,17 +1,17 @@
-# Smoke test only on a machine with no existing Preview installation.
+# Smoke test only on a machine with no existing Alpha installation.
 $ErrorActionPreference='Stop'
-$bundle=Join-Path $PSScriptRoot '..\release\1.0.0-rc.2'
+$bundle=Join-Path $PSScriptRoot '..\release\2.0.0-alpha.1'
 $installer=(Resolve-Path "$bundle\Sherex-Setup.exe").Path
 $root=(Resolve-Path "$bundle\win-x64").Path
-$destination="$env:LOCALAPPDATA\Programs\SHEREX Preview"
-$key='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SHEREXPreview'
-$link="$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SHEREX Preview.lnk"
-if((Test-Path $destination) -or (Test-Path $link) -or (Test-Path $key) -or ((Get-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue).SherexPreview)){throw 'Existing Preview installation'}
+$destination="$env:LOCALAPPDATA\Programs\SHEREX Alpha"
+$key='HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\SHEREXAlpha'
+$link="$env:APPDATA\Microsoft\Windows\Start Menu\Programs\SHEREX Alpha.lnk"
+if((Test-Path $destination) -or (Test-Path $link) -or (Test-Path $key) -or ((Get-ItemProperty -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Run -ErrorAction SilentlyContinue).SherexAlpha)){throw 'Existing Alpha installation'}
 function Confirm-QAResult([bool]$ok,[string]$label){if(!$ok){throw $label};"PASS $label"}
 $p=Start-Process -FilePath $installer -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
-Confirm-QAResult ($p.ExitCode -eq 0) 'install exit zero'
+Confirm-QAResult ($p.ExitCode -eq 0) "installer exit $($p.ExitCode)"
 $metadata=Get-ItemProperty -LiteralPath $key
-Confirm-QAResult (($metadata.Publisher -eq 'KaduDev Studios') -and ($metadata.DisplayVersion -eq '1.0.0-rc.2')) 'publisher and version'
+Confirm-QAResult (($metadata.Publisher -eq 'KaduDev Studios') -and ($metadata.DisplayVersion -eq '2.0.0-alpha.1')) 'publisher and version'
 Confirm-QAResult (Test-Path $link) 'Start menu'
 $files=Get-ChildItem -LiteralPath $root -File -Recurse
 foreach($file in $files){
@@ -21,7 +21,8 @@ foreach($file in $files){
 "PASS $($files.Count) installed file hashes"
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=Join-Path $destination 'Sherex.exe'
-$app=Start-Process -FilePath $exe -PassThru
+$app=Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+New-Item -ItemType Directory -Force "$PSScriptRoot/results" | Out-Null
 $app.Id | Set-Content "$PSScriptRoot\results\preview-test.pid"
 $watch=[Diagnostics.Stopwatch]::StartNew()
 do{
@@ -36,7 +37,7 @@ do{
 Confirm-QAResult ($ready.Count -gt 0 -and $app.Responding) 'installed dashboard'
 "Observed ready_ms $($watch.ElapsedMilliseconds)"
 $guard=Start-Process -FilePath $installer -ArgumentList '/S' -WindowStyle Hidden -PassThru -Wait
-Confirm-QAResult ($guard.ExitCode -eq 3) 'installer rejects active Preview'
+Confirm-QAResult ($guard.ExitCode -eq 3) 'installer rejects active Alpha'
 $element.GetCurrentPattern([System.Windows.Automation.WindowPattern]::Pattern).Close()
 Start-Sleep -Milliseconds 700
 $app.Refresh()
@@ -46,7 +47,7 @@ Confirm-QAResult ($second.WaitForExit(5000)) 'second launch delegated'
 Start-Sleep -Milliseconds 800
 $app.Refresh()
 Confirm-QAResult ($app.MainWindowHandle -ne 0 -and $app.Responding) 'restore'
-if($app.Path -ne $exe -or $app.MainWindowTitle -ne 'SHEREX Preview'){throw 'Unexpected state, preserve process'}
+if($app.Path -ne $exe -or $app.MainWindowTitle -ne 'SHEREX Alpha'){throw 'Unexpected state, preserve process'}
 $null=$app.CloseMainWindow()
 if(!$app.WaitForExit(1500)){
  $app.Refresh()
@@ -57,5 +58,5 @@ if(!$app.WaitForExit(1500)){
 $un=Start-Process -FilePath "$destination\Uninstall.exe" -ArgumentList '/S' -PassThru -WindowStyle Hidden -Wait
 Start-Sleep -Seconds 2
 Confirm-QAResult ($un.ExitCode -eq 0) 'uninstall exit zero'
-Confirm-QAResult (!(Test-Path $link) -and !(Test-Path $key) -and !(Test-Path $destination)) 'Preview files shortcut and registry removed'
-Confirm-QAResult (Test-Path "$env:LOCALAPPDATA\KaduDev\Sherex-Preview\library.db") 'profile retained'
+Confirm-QAResult (!(Test-Path $link) -and !(Test-Path $key) -and !(Test-Path $destination)) 'Alpha files shortcut and registry removed'
+Confirm-QAResult (Test-Path "$env:LOCALAPPDATA\KaduDev\Sherex-Alpha\library.db") 'profile retained'

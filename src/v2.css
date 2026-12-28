@@ -1,0 +1,371 @@
+.app {
+  --glow: #ffb06e;
+  --action: #ff782c;
+  --tint: color-mix(in srgb, var(--accent) 13%, var(--alt));
+}
+.app.dark {
+  --bg: #0d0e12;
+  --alt: #16171d;
+  --card: #202128;
+  --hover: #2b2d36;
+  --border: #2c2e38;
+  --muted: #aaadbb;
+  --accent: #ff873e;
+}
+.app.mint {
+  --action: #41e4be;
+  --accent: #51e6c2;
+  --glow: #82f1fd;
+}
+.app.iris {
+  --action: #ba9aff;
+  --accent: #bb9eff;
+  --glow: #edb1ff;
+}
+.light.mint {
+  --accent: #007663;
+}
+.light.iris {
+  --accent: #6837be;
+}
+.app button.primary,
+.eyebrow span {
+  background: var(--action);
+  border-color: transparent;
+}
+.app button.primary:hover {
+  background: var(--glow);
+  box-shadow: 0 5px 22px color-mix(in srgb, var(--action) 20%, transparent);
+}
+.app em,
+.star,
+.scout {
+  color: var(--accent);
+}
+.app :is(input, select, button) {
+  accent-color: var(--accent);
+  outline-color: var(--accent);
+}
+.app :is(button, input, select) {
+  transition:
+    background 0.18s,
+    border-color 0.18s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+.app button:not(:disabled):active {
+  transform: scale(0.975);
+}
+aside button:hover svg {
+  transform: translateX(2px);
+}
+aside button svg {
+  transition: transform 0.2s;
+}
+.workspace {
+  background: radial-gradient(
+    ellipse at 85% 0%,
+    color-mix(in srgb, var(--accent) 5%, transparent),
+    transparent 60%
+  );
+}
+.hero {
+  background:
+    radial-gradient(
+      ellipse at 92% 64%,
+      color-mix(in srgb, var(--accent) 17%, transparent),
+      transparent 53%
+    ),
+    linear-gradient(110deg, var(--alt) 45%, var(--tint));
+  border-color: color-mix(in srgb, var(--accent) 24%, var(--border));
+}
+.hero:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(var(--muted) 0.8px, transparent 1px) 0 0/17px 17px;
+  mask-image: linear-gradient(90deg, transparent 37%, #000);
+  opacity: 0.23;
+}
+.hero .terrain {
+  opacity: 0.7;
+  animation: drift 10s ease-in-out infinite alternate;
+  transform-origin: right bottom;
+}
+.hero .scout {
+  background: none;
+  border: 0;
+  position: absolute;
+  right: 6%;
+  top: 6%;
+  width: 20%;
+  height: 80%;
+  padding: 0;
+  animation: float 5s infinite ease-in-out;
+}
+.scout svg:not(.terrain) {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 15px 14px #09051646);
+  transition: transform 0.4s;
+}
+.scout:hover svg {
+  transform: rotate(10deg) scale(1.08);
+}
+.scout.party svg {
+  animation: spin 0.8s ease-in-out;
+  color: #57efdb;
+}
+.eyes {
+  animation: blink 5s infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+  filter: drop-shadow(0 0 4px currentColor);
+}
+.stats {
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border: none;
+}
+.stats > div,
+.stats > div:first-child {
+  padding: 17px 20px;
+  border: 1px solid var(--border);
+  background: linear-gradient(
+    125deg,
+    var(--alt),
+    color-mix(in srgb, var(--alt) 94%, var(--accent))
+  );
+  border-radius: 14px;
+}
+.stats > div:nth-child(2) svg {
+  color: #ae95fc;
+}
+.stats > div:nth-child(3) svg {
+  color: #35c5ab;
+}
+.stats > div:nth-child(4) svg {
+  color: #6d9cff;
+}
+.item:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 16px #0002;
+  border-color: var(--accent);
+}
+.item .star {
+  width: 13px;
+  vertical-align: middle;
+  margin-right: 5px;
+}
+article > .options,
+.editor,
+.hero,
+main h2,
+.modal[open],
+.stats > div,
+.grid .item {
+  animation: rise 0.32s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+.stats > div:nth-child(2) {
+  animation-delay: 45ms;
+}
+.stats > div:nth-child(3) {
+  animation-delay: 90ms;
+}
+.stats > div:nth-child(4) {
+  animation-delay: 135ms;
+}
+.fields,
+.panel {
+  transition: border-color 0.2s;
+}
+.fields:focus-within,
+.composition[open] {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--border));
+}
+.modes button {
+  height: 82px;
+  position: relative;
+  border-radius: 13px;
+  background: linear-gradient(165deg, var(--card), var(--alt));
+}
+.modes button:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.modes button.chosen {
+  background: linear-gradient(145deg, var(--tint), var(--alt));
+  border-color: var(--accent);
+}
+.modes button.chosen:after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  border-radius: 50%;
+  animation: rise 0.2s;
+}
+.sticky {
+  background: color-mix(in srgb, var(--bg) 89%, transparent);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  z-index: 1;
+}
+.fields input[type="checkbox"] {
+  appearance: none;
+  width: 35px;
+  height: 20px;
+  border-radius: 20px;
+  padding: 2px;
+  background: var(--hover);
+}
+.fields input[type="checkbox"]:before {
+  content: "";
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: 100%;
+  background: var(--muted);
+  transition: transform 0.2s;
+}
+.fields input[type="checkbox"]:checked {
+  background: var(--action);
+}
+.fields input[type="checkbox"]:checked:before {
+  background: #141418;
+  transform: translateX(15px);
+}
+.app .chart div {
+  background: var(--action);
+}
+.composition canvas {
+  cursor: default;
+  touch-action: auto;
+}
+.filters,
+.layer,
+.composition .row {
+  flex-wrap: wrap;
+}
+.filters select {
+  max-width: 165px;
+}
+.filters input {
+  min-width: 120px;
+}
+dialog.modal:not([open]) {
+  display: none;
+}
+.ocr textarea {
+  width: 100%;
+  height: 34vh;
+  resize: vertical;
+  padding: 14px;
+  margin: 16px 0;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  font: 15px/1.6 "Inter Variable";
+  color: inherit;
+  border-radius: 12px;
+  user-select: text;
+}
+.ocr::backdrop {
+  background: #080911aa;
+}
+.composition summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent);
+}
+.composition summary svg {
+  vertical-align: middle;
+  margin: 0 6px;
+}
+.composition canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 38vh;
+  margin: 20px auto;
+  border-radius: 6px;
+}
+.composition label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.composition input[type="range"] {
+  width: 86px;
+  padding: 0;
+}
+.layer {
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+.layer button {
+  padding: 0;
+  width: 32px;
+}
+.layer input[type="range"] {
+  width: 65px;
+}
+@keyframes drift {
+  to {
+    transform: scale(1.09, 0.84) translateX(-1%);
+  }
+}
+@keyframes float {
+  50% {
+    transform: translateY(-7px) rotate(3deg);
+  }
+}
+@keyframes blink {
+  0%,
+  44%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.06);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(7px);
+  }
+}
+@media (max-width: 1050px) {
+  .hero .scout {
+    width: 17%;
+    top: 3%;
+    height: 58%;
+    right: 4%;
+  }
+  .hero .row {
+    flex-wrap: wrap;
+  }
+  .hero .row button {
+    padding: 0 10px;
+  }
+  .stats > div,
+  .stats > div:first-child {
+    padding: 13px;
+  }
+}
+.still *,
+.still *:before,
+.still *:after {
+  animation: none !important;
+  transition: none !important;
+}

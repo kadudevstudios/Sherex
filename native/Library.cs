@@ -10,6 +10,9 @@ public record Settings
 {
     public string Lang { get; init; } = "pt";
     public string Theme { get; init; } = "dark";
+    public string Accent { get; init; } = "ember";
+    public string Encoder { get; init; } = "cpu";
+    public bool Motion { get; init; } = true;
     public bool Fun { get; init; } = true;
     public bool Tray { get; init; } = true;
     public bool Minimize { get; init; }
@@ -19,7 +22,7 @@ public record Settings
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "KaduDev",
-            "Sherex-Preview",
+            "Sherex-Alpha",
             "Captures"
         );
     public string Prefix { get; init; } = "Sherex";
@@ -44,6 +47,8 @@ public record Settings
         MediaPaths.Local(Folder);
         if (
             Lang is not ("pt" or "en")
+            || Accent is not ("ember" or "mint" or "iris")
+            || Encoder is not ("cpu" or "nvenc")
             || Theme is not ("dark" or "light")
             || After is not ("save" or "copy" or "edit" or "folder")
             || Keys == null
@@ -100,7 +105,9 @@ public record Item(
     long Time,
     long Bytes,
     double Seconds,
-    string Thumb
+    string Thumb,
+    bool Favorite = false,
+    string Collection = ""
 );
 
 public class Library
@@ -359,6 +366,16 @@ public class Library
 
     void Put(Item e) =>
         Run("INSERT OR REPLACE INTO items VALUES($0,$1)", e.Id, JsonSerializer.Serialize(e, Json));
+
+    public void Organize(string id, bool favorite, string collection)
+    {
+        collection = collection.Trim();
+        if (collection.Length > 48 || collection.Any(char.IsControl))
+            throw new InvalidDataException("Coleção inválida / Invalid collection");
+        Get(id);
+        Run("UPDATE items SET data=json_set(data,'$.favorite',json($0),'$.collection',$1) WHERE id=$2",
+            favorite ? "true" : "false", collection, id);
+    }
 
     public void Rename(Item e, string name)
     {

@@ -41,6 +41,18 @@ partial class QA
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "encoder")
+        {
+            var target = Path.Combine(AppContext.BaseDirectory,"ffmpeg.exe");
+            if (File.Exists(target)) throw new Exception("Use a clean QA directory");
+            try { Shell.InstallEncoder(Environment.ProcessPath!); throw new Exception("unexpected acceptance"); }
+            catch (InvalidDataException) { Console.WriteLine("PASS wrong FFmpeg rejected"); }
+            Shell.InstallEncoder(Path.GetFullPath(args[1]));
+            if (!File.Exists(target) || Directory.EnumerateFiles(AppContext.BaseDirectory).Any(path => path.StartsWith(target + ".", StringComparison.OrdinalIgnoreCase)))
+                throw new Exception("encoder setup");
+            Console.WriteLine("PASS FFmpeg installed, no staging files");
+            return;
+        }
         if (args.Contains("updates"))
         {
             var release = Updates.Check(default).GetAwaiter().GetResult();
@@ -180,6 +192,7 @@ partial class QA
             rect,
             s with
             {
+                Encoder = args.Contains("nvenc") ? "nvenc" : "cpu",
                 Video = args.Contains("webm") ? "webm" : "mp4",
             },
             lib
@@ -219,7 +232,7 @@ partial class QA
         Console.WriteLine(
             $"rec_MB {peak} ff_MB {ffpeak} cpu_pct {((self.TotalProcessorTime - start).TotalSeconds + childCpu) / sw.Elapsed.TotalSeconds / Environment.ProcessorCount * 100:F2} seconds {output.Seconds:F2} bytes {output.Bytes}"
         );
-        Console.WriteLine(output.Path);
+        Console.WriteLine($"gpu={rec.UsingGpu} {output.Path}");
         ff?.Dispose();
     }
 }

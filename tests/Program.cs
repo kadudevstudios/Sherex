@@ -106,6 +106,25 @@ class Tests
         }
         Check(new Library(root).List().Count == 3, "sqlite");
         var first = lib.List().First();
+        lib.Organize(first.Id, true, "  Design '24  ");
+        Check(new Library(root).List().First() is { Favorite:true, Collection:"Design '24" }, "organization persisted");
+        Check(lib.Get(first.Id).Thumb.Length > 0, "thumbnail retained");
+        try { lib.Organize(first.Id, false, new string('a',49)); throw new Exception("length"); }
+        catch (InvalidDataException) { Check(lib.Get(first.Id).Favorite, "invalid collection rejected"); }
+        lib.Organize(first.Id,false,"");
+        Check(!lib.Get(first.Id).Favorite,"unstar");
+        using (var card = new Bitmap(780,160))
+        {
+            using (var g = Graphics.FromImage(card))
+            using (var font = new Font("Arial",52))
+            {
+                g.Clear(Color.White);
+                g.DrawString("SHEREX 2026",font, Brushes.Black, 24,28);
+            }
+            if (Windows.Media.Ocr.OcrEngine.AvailableRecognizerLanguages.Count > 0)
+                Check(Task.Run(()=> Vision.Read(card)).GetAwaiter().GetResult().Contains("2026"), "Windows OCR");
+            else Console.WriteLine("SKIP Windows OCR language unavailable");
+        }
         File.Move(first.Path, first.Path + ".moved");
         Check(lib.List().First().Bytes == -1, "missing");
         lib.Forget(first);

@@ -16,7 +16,7 @@ public partial class Shell : Form
     static readonly string DefaultRoot = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "KaduDev",
-        "Sherex-Preview"
+        "Sherex-Alpha"
     );
     readonly Library lib;
     Settings s;
@@ -56,7 +56,7 @@ public partial class Shell : Form
                 "SHEREX"
             );
         }
-        Text = "SHEREX Preview";
+        Text = "SHEREX Alpha";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
         Size = new Size(1220, 810);
@@ -169,6 +169,7 @@ public partial class Shell : Form
                         eventName = "clock",
                         seconds = rec.Clock.Elapsed.TotalSeconds,
                         paused = rec.Paused,
+                        gpu = rec.UsingGpu,
                         ending = rec.Ending,
                     }
                 );
@@ -369,7 +370,7 @@ public partial class Shell : Form
             indicator = null;
             tick.Stop();
             rec = null;
-            tray.Text = Text = "SHEREX Preview";
+            tray.Text = Text = "SHEREX Alpha";
             Send(new { eventName = "idle" });
             Restore();
         }

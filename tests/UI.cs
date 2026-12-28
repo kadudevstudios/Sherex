@@ -42,6 +42,7 @@ static class UI
                     );
                 }
                 await Eval("!!document.querySelector('.hero')", "WebView dashboard");
+                await Eval("!document.querySelector('.hero dialog').offsetWidth", "OCR dialog starts hidden");
                 await Eval("document.querySelector('.item img')?.naturalWidth>0", "lazy thumbnail");
                 using (var stream = File.Create("build/overview.png"))
                     await web.CoreWebView2.CapturePreviewAsync(
@@ -66,6 +67,19 @@ static class UI
                     "Array.from(document.querySelectorAll('.item')).find(b=>b.title.endsWith('.jpg')).click()"
                 );
                 await Eval("!!document.querySelector('.modal')", "history preview");
+                await web.ExecuteScriptAsync("""
+                    document.querySelector('.modal [aria-pressed]').click();
+                    const folder=document.querySelector('.modal input[list]');
+                    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(folder,'Alpha QA');
+                    folder.dispatchEvent(new Event('input',{bubbles:true}));
+                    """);
+                await Eval("document.querySelector('.modal [aria-pressed]').ariaPressed==='true'", "favorite selected");
+                await web.ExecuteScriptAsync("[...document.querySelectorAll('.modal button')].find(b=>b.textContent.includes('Aplicar')).click()");
+                await Eval("!!document.querySelector('.item .star') && document.querySelector('.filters select').textContent.includes('Alpha QA')","collection saved");
+                await web.ExecuteScriptAsync("document.querySelector('.filters button').click()");
+                await Eval("document.querySelectorAll('.item').length===1 && !!document.querySelector('.item .star')","favorite filter");
+                await web.ExecuteScriptAsync("document.querySelector('.item').click()");
+                await Eval("document.querySelector('.modal input[list]')?.value==='Alpha QA'", "collection reopened");
                 await web.ExecuteScriptAsync(
                     "Array.from(document.querySelectorAll('.modal button')).find(b=>b.textContent.includes('Editar')).click()"
                 );
@@ -88,12 +102,28 @@ static class UI
                 await Eval("document.querySelector('canvas').width===320", "undo");
                 await web.ExecuteScriptAsync("document.querySelector('[title=Redo]').click()");
                 await Eval("document.querySelector('canvas').width===160", "redo");
+                await web.ExecuteScriptAsync("document.querySelector('.composition summary').click()");
+                await Eval("document.querySelector('.composition canvas').width===160", "export preview");
+                await web.ExecuteScriptAsync("document.querySelector('.composition button').click()");
+                await Eval("!!document.querySelector('.layer')", "layer added");
+                await web.ExecuteScriptAsync("document.querySelector('.layer button').click()");
+                await Eval("!!document.querySelector('.layer .lucide-eye-off')", "layer hidden");
+                await web.ExecuteScriptAsync("document.querySelector('.layer button').click()");
+                await Eval("!!document.querySelector('.layer .lucide-eye')", "layer restored");
+                await web.ExecuteScriptAsync("setInput(document.querySelector('.composition input[type=range]'),'10')");
+                await Eval("document.querySelector('.composition canvas').width===192","frame padding");
+                await web.ExecuteScriptAsync("setInput(document.querySelector('.composition input[type=range]'),'0')");
+                await Eval("document.querySelector('.composition canvas').width===160","frame reset");
                 int before = db.List().Count;
                 await web.ExecuteScriptAsync("document.querySelector('.editor .primary').click()");
                 await Task.Delay(900);
                 if (db.List().Count != before + 1)
                     throw new Exception("editor save");
                 Console.WriteLine("PASS editor save");
+                using (var exported = Library.Load(db.List().First().Path))
+                    if (exported.GetPixel(80,90).B < 100 && !Enumerable.Range(60,40).Any(x => exported.GetPixel(x,90).B > 120))
+                        throw new Exception("layer pixels missing");
+                Console.WriteLine("PASS exported layer pixels");
                 if (db.List().First().W != 160)
                     throw new Exception("saved dimensions");
                 await web.ExecuteScriptAsync(

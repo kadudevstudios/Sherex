@@ -39,6 +39,10 @@ export function Options({ page, initial, t, commit, clock }: Props) {
       mic: [],
       sound: [],
     });
+  const [installed, detect] = useState<boolean>();
+  useEffect(() => {
+    if (page === 2) call<boolean>("encoderStatus").then(detect);
+  }, [page]);
   const [loaded, setLoaded] = useState(false),
     [screens, setScreens] = useState(initial.screens),
     [pending, setPending] = useState(false);
@@ -158,7 +162,8 @@ export function Options({ page, initial, t, commit, clock }: Props) {
             : clock.paused
               ? t("Em pausa", "Paused")
               : "REC"}{" "}
-          · {s.video.toUpperCase()} · {s.fps} FPS{" "}
+          · {s.video.toUpperCase()} · {s.fps} FPS ·{" "}
+          {clock.gpu ? "NVENC" : "CPU"}{" "}
           {s.video !== "gif"
             ? " · ≈ " + size(clock.seconds * s.rate * 125)
             : ""}
@@ -242,7 +247,16 @@ export function Options({ page, initial, t, commit, clock }: Props) {
               ["light", t("Claro", "Light")],
             ])}
             {field("startup", t("Iniciar com Windows", "Launch at login"))}
-            {field("autoUpdates", t("Buscar atualizações no GitHub", "Check GitHub for updates"))}
+            {field("accent", t("Cor de destaque", "Accent"), [
+              ["ember", t("Laranja", "Ember")],
+              ["mint", t("Menta", "Mint")],
+              ["iris", t("Íris", "Iris")],
+            ])}
+            {field("motion", t("Animações", "Motion"))}
+            {field(
+              "autoUpdates",
+              t("Buscar atualizações no GitHub", "Check GitHub for updates"),
+            )}
             {field("tray", t("Fechar para a bandeja", "Close to tray"))}
             {field(
               "minimize",
@@ -277,6 +291,36 @@ export function Options({ page, initial, t, commit, clock }: Props) {
           </section>
         </>
       )}
+      {(capture || video) && mode === "region" && (
+        <p>
+          {t(
+            "Na seleção, W enquadra a janela e M o monitor. Setas movem, Shift redimensiona e Ctrl ajusta em 10 px.",
+            "In selection, W frames the window and M the monitor. Arrows move, Shift resizes and Ctrl steps by 10 px.",
+          )}
+        </p>
+      )}
+      {video && installed !== undefined && (
+        <div className="panel row">
+          <b>FFmpeg</b>
+          {installed ? (
+            t("Disponível", "Available")
+          ) : (
+            <>
+              <small>Gyan 9.0.2 full · SHA-256</small>
+              <button onClick={() => call("encoderSite")}>
+                {t("Baixar", "Download")}
+              </button>
+              <button
+                onClick={async () => {
+                  if (await call<boolean>("encoderSetup")) detect(true);
+                }}
+              >
+                {t("Selecionar ffmpeg.exe", "Select ffmpeg.exe")}
+              </button>
+            </>
+          )}
+        </div>
+      )}
       {(video || settings) && (
         <>
           <h3>{t("Gravação", "Recording")}</h3>
@@ -286,6 +330,11 @@ export function Options({ page, initial, t, commit, clock }: Props) {
               ["webm", "WebM · VP9"],
               ["gif", "GIF"],
             ])}
+            {s.video === "mp4" &&
+              field("encoder", t("Codificação", "Encoding"), [
+                ["cpu", "CPU · x264"],
+                ["nvenc", "NVIDIA NVENC → CPU"],
+              ])}
             {field("fps", "FPS", [15, 24, 30, 60])}
             {field("width", t("Largura", "Width"), [
               [0, t("Original", "Source")],
@@ -442,7 +491,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
               </p>
               <small>
                 {t("Software proprietário", "Proprietary software")} · FFmpeg
-                (GPL) · Lucide · Inter
+                {t("opcional", "optional")} · Lucide · Inter
               </small>
             </div>
             <button onClick={() => call("website")}>
@@ -450,7 +499,9 @@ export function Options({ page, initial, t, commit, clock }: Props) {
             </button>
             {field("link", t("Link pessoal (HTTPS)", "Personal link (HTTPS)"))}
             {initial.settings.link && (
-              <button onClick={() => call("link")}>{t("Abrir link pessoal", "Open personal link")} ↗</button>
+              <button onClick={() => call("link")}>
+                {t("Abrir link pessoal", "Open personal link")} ↗
+              </button>
             )}
           </section>
         </>
@@ -471,6 +522,7 @@ export function Options({ page, initial, t, commit, clock }: Props) {
             disabled={
               pending ||
               !modes.some((m) => m[0] === mode) ||
+              (video && installed === false) ||
               (video && s.video !== "gif" && missing.length > 0)
             }
             onClick={run}
