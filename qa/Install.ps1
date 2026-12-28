@@ -21,7 +21,8 @@ foreach($file in $files){
 "PASS $($files.Count) installed file hashes"
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 $exe=Join-Path $destination 'Sherex.exe'
-$app=Start-Process -FilePath $exe -PassThru -WindowStyle Hidden
+# The interactive window must be visible for the UI Automation and tray assertions.
+$app=[Diagnostics.Process]::Start($exe)
 New-Item -ItemType Directory -Force "$PSScriptRoot/results" | Out-Null
 $app.Id | Set-Content "$PSScriptRoot\results\preview-test.pid"
 $watch=[Diagnostics.Stopwatch]::StartNew()

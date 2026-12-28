@@ -17,7 +17,7 @@ Windows 11 Pro x64 build 26300, um monitor 1920 × 1080, 16 processadores lógic
 | `QA.exe encoder build/ffmpeg.exe` em diretório de teste limpo | Binário incorreto rejeitado. Arquivo aprovado instalado com hash idêntico e sem temporário remanescente. |
 | `./build.ps1 -SkipTests` e `./qa/Payload.ps1` | Empacotamento final realizado após a suíte, corrigindo a grafia do arquivo LICENSE do Windows Desktop. Versões e hashes dos 45 arquivos conferidos via 7-Zip. SHA-256 do instalador DAB00C79DD721EDDFEDB5487FA3054A29F012447077A80217FE2D3B91ABA8A19. |
 | `./qa/Recovery.ps1` | Seção de troca do NSIS em pasta isolada com payload mínimo. Sucesso com código 0 e duas falhas simuladas com código 4. Cópia antiga restaurada na falha de troca e na falha de criação de processo. FFmpeg preservado nos três casos. |
-| `./qa/Install.ps1` | Instalação real bloqueada por uma instância Alpha já aberta. Instalação, segunda instância, bandeja e remoção ainda pendentes. |
+| `./qa/Install.ps1` | Código 0, 12 verificações aprovadas. O script passou a abrir a janela visível para UI Automation. Instalação real por perfil, 45 hashes, menu Iniciar, janela pronta em 3.173 ms, bloqueio de reinstalação em uso, bandeja, segunda instância e restauração. A remoção preservou o perfil e retirou os arquivos do aplicativo, atalho e registro de desinstalação. |
 
 ## Medições
 
