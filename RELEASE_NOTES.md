@@ -2,6 +2,8 @@
 
 KaduDev Studios · Windows x64 · Pré-lançamento experimental
 
+**[Baixar o instalador Windows x64 · 83,93 MB](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/Sherex-Setup.exe)** · [Conferir SHA-256](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHA256SUMS.txt) · [Configurar FFmpeg](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/Recording.txt)
+
 ## Instalação
 
 Baixe **Sherex-Setup.exe** e confira o SHA-256 em **SHA256SUMS.txt**. O instalador inclui o .NET 10 e requer Microsoft Edge WebView2 Runtime. Esta prévia está sem assinatura digital.
@@ -24,3 +26,9 @@ O instalador não inclui FFmpeg. Siga **Recording.txt** ou use **Baixar** no gra
 Testes locais em Windows 11 x64 com um monitor. Ainda faltam Windows 10 build 19041 ou superior, DPI misto em monitores físicos, gravações de várias horas e atualização completa entre duas releases Alpha públicas. Rolagem permanece experimental. Uma interrupção forçada pode deixar mídia temporária no computador.
 
 O instalador prepara uma pasta nova, guarda a anterior e tenta restaurá-la se a troca ou a criação do processo falhar. Essa recuperação não cobre erros depois que o aplicativo abriu. Faça backup do perfil antes de atualizar.
+
+## Site e materiais de lançamento
+
+- [Site para Netlify](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHEREX-v2.0.0-alpha.1-Netlify.zip) · Pacote estático em português e inglês com `index.html` na raiz.
+- [Kit de motion](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHEREX-v2.0.0-alpha.1-Motion.zip) · 20 capturas reais da interface em 1440 × 922, logo e mascote em SVG, roteiro de 20 segundos e briefing de 60 segundos. O kit contém os materiais de produção, sem vídeo renderizado.
+- [SHA-256 dos dois pacotes](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHA256-Media.txt)

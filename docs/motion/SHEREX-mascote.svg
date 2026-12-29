@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" color="#ff873e" stroke-width="1.8" viewBox="0 0 190 160" aria-hidden="true">
+        <defs>
+          <linearGradient id="case" x2=".3" y2="1">
+            <stop stop-color="#676b7c" />
+            <stop offset=".45" stop-color="#303341" />
+            <stop offset="1" stop-color="#13141c" />
+          </linearGradient>
+          <linearGradient id="glass" x2=".5" y2="1">
+            <stop stop-color="#36394b" />
+            <stop offset=".55" stop-color="#090a0f" />
+            <stop offset="1" stop-color="#181925" />
+          </linearGradient>
+        </defs>
+        <g transform="rotate(-8 98 85)">
+          <path d="M95 44V22" stroke="#858694" stroke-width="5" />
+          <circle cx="95" cy="19" r="7" fill="currentColor" />
+          <rect
+            x="19"
+            y="67"
+            width="152"
+            height="36"
+            rx="14"
+            fill="currentColor"
+          />
+          <rect
+            x="28"
+            y="37"
+            width="134"
+            height="94"
+            rx="39"
+            fill="url(#case)"
+            stroke="#828697"
+          />
+          <rect
+            x="37"
+            y="44"
+            width="116"
+            height="76"
+            rx="32"
+            fill="url(#glass)"
+            stroke="#090a11"
+          />
+          <path
+            d="M49 72Q53 52 76 52H114"
+            stroke="#fff"
+            opacity=".17"
+            fill="none"
+            stroke-linecap="round"
+          />
+          <g id="eyes" fill="currentColor">
+            <rect x="64" y="68" width="14" height="27" rx="7" />
+            <rect x="111" y="68" width="14" height="27" rx="7" />
+          </g>
+          <path
+            d="M86 93Q94 102 102 93"
+            stroke="currentColor"
+            stroke-width="4"
+            stroke-linecap="round"
+            fill="none"
+          />
+          <path
+            d="M83 125H106"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+          />
+        </g>
+        <path
+          fill="currentColor"
+          d="M15 29l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM167 110l4 13 13 4-13 4-4 13-4-13-13-4 13-4z"
+        />
+      </svg>

@@ -1,0 +1,10 @@
+Crie um motion de 20 segundos para o lançamento do SHEREX v2.0.0-alpha.1 da KaduDev Studios. Use os prints reais em PT-BR sem redesenhar os controles. O conjunto EN é uma alternativa para uma versão em inglês. Preserve a proporção de 1440 × 922 e não estique a janela. Entrega sugerida em 1920 × 1080, 30 fps.
+
+0–3 s · Abra com o logo e a visão geral. Faça o mascote flutuar e piscar. O grupo eyes no SVG controla os olhos.
+3–7 s · Mostre a seleção de região e corte para o resultado do OCR. Texto curto “Da tela para o texto”.
+7–11 s · Aproxime a opção NVIDIA NVENC no gravador. Legenda “Gravação em MP4 com NVENC”. Informe que o FFmpeg é instalado separadamente.
+11–15 s · Passe da imagem aberta no editor para a prévia com camada de texto, gradiente e sombra.
+15–18 s · Mostre os favoritos no histórico e as opções de personalização.
+18–20 s · Finalize com “SHEREX 2 Alpha”, “Windows x64” e sherexapp.netlify.app.
+
+Fundo escuro #0D0E12, laranja #FF782C e fonte Inter. Dê tempo de leitura aos detalhes e use transições curtas. Evite efeitos de distorção sobre os textos. Não apresente a Alpha como versão estável.

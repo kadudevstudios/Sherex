@@ -1,16 +1,26 @@
-# SHEREX — THE SCREEN EATER.
+# SHEREX 2 · THE SCREEN EATER.
 
-A modern Windows screenshot and screen recording application developed by KaduDev Studios.
+**Sua tela. Nossa fome.** Capture, grave e edite no Windows com OCR local, camadas de texto e uma biblioteca de favoritos.
 
-Built for speed, productivity and a little bit of chaos.
+**[Baixar para Windows x64 · 83,93 MB](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/Sherex-Setup.exe)** · [Release v2.0.0-alpha.1](https://github.com/kadudevstudios/Sherex/releases/tag/v2.0.0-alpha.1) · [Site oficial](https://sherexapp.netlify.app/pt-br/) · [Validação](VALIDATION.md)
 
-**2.0.0-alpha.1 · pré-lançamento para Windows x64 · Copyright © 2026 KaduDev Studios**
+> Pré-lançamento sem assinatura digital. A Alpha usa um perfil separado da Preview. Para gravar, [configure o FFmpeg](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/Recording.txt). Confira o [SHA-256 do instalador](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHA256SUMS.txt).
 
-[Site oficial](https://sherexapp.netlify.app/) · [Notas da Alpha](RELEASE_NOTES.md)
+![SHEREX 2 Alpha com a biblioteca de exemplo](website/public/pt-0.png)
 
-O SHEREX é um produto oficial da **KaduDev Studios** para capturar, editar, gravar e organizar a tela no Windows. O repositório publica o código-fonte. A [release histórica 0.9.0](https://github.com/kadudevstudios/Sherex/releases/tag/v0.9.0) é uma referência anterior. Use a tag correspondente ao pacote para consultar seus fontes.
+| Captura de região | Gravação com NVENC |
+| --- | --- |
+| ![Captura](website/public/pt-1.png) | ![Gravador](website/public/pt-2.png) |
+| **Camadas e acabamento** | **Histórico e favoritos** |
+| ![Camadas](website/public/pt-5.png) | ![Histórico](website/public/pt-3.png) |
 
-![Visão geral do SHEREX Alpha com biblioteca de teste vazia](docs/screenshots/alpha-overview.png)
+## Site e materiais de lançamento
+
+- [Site para Netlify](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHEREX-v2.0.0-alpha.1-Netlify.zip) · Pacote estático em português e inglês com `index.html` na raiz.
+- [Kit de motion](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHEREX-v2.0.0-alpha.1-Motion.zip) · 20 capturas reais da interface em 1440 × 922, logo e mascote em SVG, roteiro de 20 segundos e briefing de 60 segundos. O kit contém os materiais de produção, sem vídeo renderizado.
+- [SHA-256 dos dois pacotes](https://github.com/kadudevstudios/Sherex/releases/download/v2.0.0-alpha.1/SHA256-Media.txt)
+
+[Fontes do site](website/) · [Briefing do filme](docs/motion/Launch-Film-60s.md) · [Notas da Alpha](RELEASE_NOTES.md) · [Código exato do aplicativo publicado](https://github.com/kadudevstudios/Sherex/tree/v2.0.0-alpha.1)
 
 ## Novidades da Alpha
 
